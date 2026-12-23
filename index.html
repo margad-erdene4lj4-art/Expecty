@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Биологи 11 | Бүлэг 6 — Интерактив Лаборатори</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #04100d;
+      --bg-sidebar: rgba(6, 22, 18, 0.94);
+      --bg-panel: rgba(10, 32, 26, 0.78);
+      --bg-elevated: rgba(15, 44, 36, 0.85);
+      --border: rgba(52, 211, 153, 0.22);
+      --border-strong: rgba(52, 211, 153, 0.5);
+      --emerald: #10b981;
+      --emerald-l: #34d399;
+      --cyan: #06b6d4;
+      --cyan-l: #67e8f9;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #ecfdf5;
+      --muted: #93b5a9;
+      --sidebar-w: 285px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      line-height: 1.55;
+    }
+
+    /* ================= OPENING PLANT GROWTH INTRO OVERLAY ================= */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: radial-gradient(circle at 50% 45%, #07271e 0%, #03110d 65%, #020806 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-stage-wrap {
+      width: min(760px, 95vw);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .intro-svg {
+      width: 100%;
+      max-height: 68vh;
+      filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.22));
+    }
+
+    /* Root-to-Leaf SVG Keyframes using pathLength="100" */
+    @keyframes drawLine {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes seedPulse {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes leafUnfurlLeft {
+      0% { transform: scale(0) rotate(28deg); opacity: 0; }
+      65% { transform: scale(1.08) rotate(-4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes leafUnfurlRight {
+      0% { transform: scale(0) rotate(-28deg); opacity: 0; }
+      65% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes flowerBloom {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      70% { transform: scale(1.15) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes soilAbsorb {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+      30% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx, 25px), var(--ty, -35px)) scale(0.4); }
+    }
+    @keyframes introTextIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .g-seed {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: seedPulse 0.7s ease-out forwards;
+    }
+
+    .g-root-main {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawLine 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+    .g-root-branch {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawLine 0.9s ease-out 0.7s forwards;
+    }
+    .g-root-hair {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawLine 0.65s ease-out 1.05s forwards;
+    }
+
+    .g-stem-main {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawLine 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+    }
+    .g-stem-branch {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawLine 0.85s ease-out 1.65s forwards;
+    }
+    .g-xylem-glow {
+      stroke-dasharray: 8 10;
+      stroke-dashoffset: 100;
+      opacity: 0;
+      animation: introXylemUp 1.6s linear 1.5s infinite;
+    }
+    @keyframes introXylemUp {
+      0% { opacity: 0; stroke-dashoffset: 36; }
+      20% { opacity: 0.95; }
+      100% { opacity: 0.95; stroke-dashoffset: 0; }
+    }
+
+    .g-leaf-l1 { transform-box: fill-box; transform-origin: right bottom; opacity: 0; animation: leafUnfurlLeft 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 1.75s forwards; }
+    .g-leaf-r1 { transform-box: fill-box; transform-origin: left bottom; opacity: 0; animation: leafUnfurlRight 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 1.95s forwards; }
+    .g-leaf-l2 { transform-box: fill-box; transform-origin: right bottom; opacity: 0; animation: leafUnfurlLeft 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 2.15s forwards; }
+    .g-leaf-r2 { transform-box: fill-box; transform-origin: left bottom; opacity: 0; animation: leafUnfurlRight 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 2.35s forwards; }
+    .g-leaf-l3 { transform-box: fill-box; transform-origin: right bottom; opacity: 0; animation: leafUnfurlLeft 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 2.55s forwards; }
+    .g-leaf-r3 { transform-box: fill-box; transform-origin: left bottom; opacity: 0; animation: leafUnfurlRight 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 2.7s forwards; }
+    .g-flower { transform-box: fill-box; transform-origin: center bottom; opacity: 0; animation: flowerBloom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 2.8s forwards; }
+
+    .g-absorb { opacity: 0; animation: soilAbsorb 1.7s ease-in-out 1.1s infinite; }
+
+    .intro-caption {
+      text-align: center;
+      margin-top: 8px;
+      opacity: 0;
+      animation: introTextIn 0.8s ease-out 0.6s forwards;
+    }
+    .intro-caption .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--emerald-l);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .intro-caption h2 {
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      font-weight: 800;
+      background: linear-gradient(120deg, #ffffff, #6ee7b7, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .intro-caption p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .intro-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+    }
+    .btn-skip-intro {
+      padding: 10px 24px;
+      border-radius: 99px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25));
+      color: #ecfdf5;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s;
+      font-family: inherit;
+    }
+    .btn-skip-intro:hover {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #022c22;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+    }
+
+    /* ================= AMBIENT & CONFETTI ================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.14), transparent 40%),
+                  radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.12), transparent 45%),
+                  #04100d;
+    }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+    ::-webkit-scrollbar-thumb { background: rgba(52,211,153,0.3); border-radius: 99px; }
+
+    /* ================= SIDEBAR MENU ================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 16px;
+      flex-shrink: 0;
+      z-index: 50;
+      transition: transform 0.3s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #fff, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+    .brand p { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 6px 8px 10px;
+    }
+
+    .topic-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .menu-item {
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .menu-item:hover {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.3);
+      transform: translateX(3px);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.12));
+      border-color: var(--emerald-l);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .menu-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-l);
+    }
+
+    .menu-score { font-size: 0.72rem; color: var(--cyan-l); font-weight: 700; }
+    .menu-title { font-size: 0.84rem; font-weight: 700; line-height: 1.3; display: block; }
+
+    .sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .stat-row strong { color: var(--emerald-l); }
+
+    .btn-replay {
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .btn-replay:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
+
+    .btn-reset {
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .btn-reset:hover { background: rgba(244, 63, 94, 0.24); }
+
+    /* ================= MAIN CONTENT SHELL ================= */
+    .main-shell {
+      flex: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .topbar {
+      padding: 14px 24px;
+      background: rgba(7, 24, 19, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .topbar-title-wrap h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+    .topbar-title-wrap span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sub-tab-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.25s;
+      font-family: inherit;
+    }
+
+    .sub-tab-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+    .sub-tab-btn.active {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #022c22;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .workspace-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    .tab-pane { display: none; animation: fadeSlide 0.35s ease; }
+    .tab-pane.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= TAB 1: REALISTIC INTERACTIVE DIAGRAM ================= */
+    .diagram-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1050px) {
+      .diagram-layout { grid-template-columns: 1fr; }
+    }
+
+    .glass-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .diagram-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .diagram-toolbar h3 { font-size: 0.96rem; color: var(--cyan-l); font-weight: 700; }
+
+    .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(103, 232, 249, 0.3);
+      background: rgba(6, 182, 212, 0.1);
+      color: #cffafe;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .mode-btn:hover, .mode-btn.active {
+      background: rgba(6, 182, 212, 0.35);
+      border-color: var(--cyan-l);
+    }
+
+    .svg-frame {
+      background: #030e0b;
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+    .svg-frame svg { width: 100%; height: auto; display: block; }
+
+    .inspector-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hotspot-box {
+      background: rgba(4, 18, 14, 0.75);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 16px;
+      padding: 16px;
+      flex: 1;
+    }
+
+    .hotspot-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-l);
+      margin-bottom: 8px;
+    }
+
+    .hotspot-box h4 { font-size: 1.05rem; color: #fff; margin-bottom: 8px; }
+    .hotspot-box p { font-size: 0.86rem; color: #cbd5e1; line-height: 1.55; }
+
+    .hotspot-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #d1fae5;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .chip-btn:hover, .chip-btn.active {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--emerald-l);
+      color: #fff;
+    }
+
+    .env-controls {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(103, 232, 249, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .env-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+    .env-row input[type="range"] { width: 130px; accent-color: var(--cyan-l); cursor: pointer; }
+
+    /* ================= TAB 2: DETAILED THEORY ================= */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .theory-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .theory-card h3 {
+      font-size: 1rem;
+      color: var(--emerald-l);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theory-card ul {
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: #d1fae5;
+    }
+    .theory-card li { margin-bottom: 7px; }
+    .theory-card p { font-size: 0.87rem; color: #d1fae5; margin-bottom: 8px; }
+
+    .formula-box {
+      background: rgba(6, 182, 212, 0.12);
+      border-left: 3px solid var(--cyan-l);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #cffafe;
+      margin: 10px 0;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+    .compare-table th, .compare-table td {
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .compare-table th { background: rgba(16, 185, 129, 0.2); color: var(--emerald-l); }
+
+    /* ================= TAB 3: QUIZ ================= */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .level-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .level-card:hover { transform: translateY(-4px); background: var(--bg-elevated); }
+    .level-card.easy:hover { border-color: var(--emerald-l); box-shadow: 0 10px 28px rgba(16,185,129,0.2); }
+    .level-card.medium:hover { border-color: var(--amber); box-shadow: 0 10px 28px rgba(245,158,11,0.2); }
+    .level-card.hard:hover { border-color: var(--rose); box-shadow: 0 10px 28px rgba(244,63,94,0.2); }
+
+    .lvl-head { display: flex; justify-content: space-between; align-items: center; }
+    .lvl-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
+      background: rgba(255,255,255,0.06);
+    }
+    .lvl-score {
+      font-size: 0.82rem; font-weight: 800; padding: 5px 12px;
+      border-radius: 99px; background: rgba(255,255,255,0.08);
+    }
+    .level-card h4 { font-size: 1.05rem; margin-bottom: 4px; }
+    .level-card p { font-size: 0.82rem; color: var(--muted); }
+
+    .btn-start-lvl {
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-l);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    .level-card:hover .btn-start-lvl {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #022c22;
+    }
+
+    .quiz-box {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .quiz-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    }
+
+    .btn-back {
+      padding: 7px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06); color: #fff; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+
+    .q-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .q-pill {
+      padding: 5px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255,255,255,0.08);
+    }
+    .q-pill.streak { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+
+    .progress-bar { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); transition: width 0.35s; }
+
+    .question-text { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: #fff; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) { .options-grid { grid-template-columns: 1fr; } }
+
+    .option-btn {
+      text-align: left; padding: 13px 16px; border-radius: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 12px;
+      transition: 0.2s; font-family: inherit;
+    }
+    .option-btn:hover:not(:disabled) { background: rgba(16,185,129,0.14); border-color: var(--emerald-l); }
+    .option-letter {
+      width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.09);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.82rem; flex-shrink: 0;
+    }
+    .option-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--emerald-l); }
+    .option-btn.correct .option-letter { background: var(--emerald); color: #022c22; }
+    .option-btn.wrong { background: rgba(244,63,94,0.2); border-color: var(--rose); }
+    .option-btn.wrong .option-letter { background: var(--rose); color: #fff; }
+
+    .explanation-box {
+      display: none; margin-top: 16px; padding: 14px 16px; border-radius: 14px;
+      background: rgba(6,182,212,0.12); border: 1px solid rgba(103,232,249,0.3);
+      font-size: 0.86rem;
+    }
+    .explanation-box.visible { display: block; }
+    .explanation-box h5 { color: var(--cyan-l); margin-bottom: 4px; font-size: 0.85rem; }
+
+    .btn-primary {
+      padding: 11px 22px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #022c22; font-weight: 800; font-size: 0.9rem; cursor: pointer; font-family: inherit;
+    }
+
+    .result-box {
+      max-width: 560px; margin: 10px auto; text-align: center;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 24px; padding: 28px;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); box-shadow: 20px 0 50px rgba(0,0,0,0.7); }
+      .mobile-menu-btn { display: inline-flex; }
+      .topbar { padding: 12px 16px; }
+      .workspace-body { padding: 14px 16px; }
+    }
+
+    @keyframes flowUp { 0% { transform: translateY(80px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-85px); opacity: 0; } }
+    @keyframes flowDown { 0% { transform: translateY(-75px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(80px); opacity: 0; } }
+    @keyframes dashMove { to { stroke-dashoffset: -36; } }
+    @keyframes vaporRise { 0% { transform: translateY(0) scale(0.8); opacity: 0.95; } 100% { transform: translateY(-48px) scale(1.45); opacity: 0; } }
+    .anim-up-1 { animation: flowUp 2.4s linear infinite; }
+    .anim-up-2 { animation: flowUp 2.4s linear infinite 0.8s; }
+    .anim-up-3 { animation: flowUp 2.4s linear infinite 1.6s; }
+    .anim-down-1 { animation: flowDown 2.8s linear infinite; }
+    .anim-down-2 { animation: flowDown 2.8s linear infinite 1.2s; }
+    .anim-dash { stroke-dasharray: 7 5; animation: dashMove 1.1s linear infinite; }
+    .anim-dash-slow { stroke-dasharray: 7 5; animation: dashMove 2s linear infinite; }
+    .anim-vapor { animation: vaporRise 1.8s ease-out infinite; }
+    .svg-hotspot { cursor: pointer; transition: filter 0.2s; }
+    .svg-hotspot:hover { filter: drop-shadow(0 0 6px #67e8f9); }
+  </style>
+</head>
+<body>
+  <!-- ================= WEBSITE OPENING ROOT-TO-LEAF GROWTH INTRO ================= -->
+  <div id="intro-overlay">
+    <div class="intro-stage-wrap">
+      <div id="intro-svg-host" style="width:100%;"></div>
+      <div class="intro-caption">
+        <div class="badge">🌱 БИОЛОГИ 11 • БҮЛЭГ VI</div>
+        <h2>Ургамлын бие дэх зөөвөрлөлт</h2>
+        <p>Үндэсний үсэнцэр ус шингээх → Ксилемээр өгсөх → Навчнаас транспирац явагдах</p>
+        <div class="intro-actions">
+          <button class="btn-skip-intro" onclick="closeIntro()">Хичээл рүү орох →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ambient-bg"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- SIDEBAR NAVIGATION MENU -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">🌿</div>
+        <div>
+          <h1>Биологи 11 | Бүлэг VI</h1>
+          <p>Ургамлын бие дэх зөөвөрлөлт</p>
+        </div>
+      </div>
+
+      <div class="nav-label">📚 Сэдвүүдийн цэс</div>
+      <div class="topic-menu" id="sidebar-menu"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="stat-row"><span>🏆 Нийт оноо:</span><strong id="total-score-display">0 / 120</strong></div>
+      <div class="stat-row"><span>✅ Дуусгасан түвшин:</span><strong id="completed-levels-display">0 / 12</strong></div>
+      <button class="btn-replay" onclick="replayIntroAnimation()">🌱 Ургах анимейшн үзэх</button>
+      <button class="btn-reset" onclick="resetAllProgress()">Ахиц шинэчлэх</button>
+    </div>
+  </aside>
+
+  <!-- MAIN APP SHELL -->
+  <main class="main-shell" onclick="closeMobileSidebarOnBg(event)">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar(event)">☰ Цэс</button>
+        <div class="topbar-title-wrap">
+          <h2 id="active-topic-title">6.1 Олон эст бие махбодын биеэр бодис зөөвөрлөгдөх нь</h2>
+          <span id="active-topic-subtitle">📖 Сурах бичгийн 70-р хуудас • Интерактив хичээл ба сорил</span>
+        </div>
+      </div>
+
+      <nav class="sub-tabs" aria-label="Сэдвийн дэд цэс">
+        <button class="sub-tab-btn active" id="tab-btn-diagram" onclick="switchTab('diagram')">🔬 Бодит зураг</button>
+        <button class="sub-tab-btn" id="tab-btn-theory" onclick="switchTab('theory')">📖 Дэлгэрэнгүй онол</button>
+        <button class="sub-tab-btn" id="tab-btn-quiz" onclick="switchTab('quiz')">📝 Сорил (30)</button>
+      </nav>
+    </header>
+
+    <div class="workspace-body">
+      <section class="tab-pane active" id="pane-diagram">
+        <div class="diagram-layout">
+          <div class="glass-box">
+            <div class="diagram-toolbar">
+              <h3 id="diagram-heading">Анатомийн нарийвчилсан бүтэц</h3>
+              <div class="mode-pills" id="diagram-modes"></div>
+            </div>
+            <div class="svg-frame" id="svg-container"></div>
+          </div>
+
+          <div class="glass-box inspector-panel">
+            <div class="hotspot-box">
+              <span class="hotspot-tag" id="hotspot-tag">Бүтцийн тайлбар</span>
+              <h4 id="hotspot-title">Зураг дээрх хэсгийг сонгоно уу</h4>
+              <p id="hotspot-desc">Зураг дээрх бүтэц болон доорх товч дээр дарж нарийвчилсан биологийн үүрэгтэй танилцаарай.</p>
+              <div class="hotspot-chips" id="hotspot-chips"></div>
+            </div>
+            <div id="extra-controls-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-pane" id="pane-theory">
+        <div class="theory-grid" id="theory-container"></div>
+      </section>
+
+      <section class="tab-pane" id="pane-quiz">
+        <div id="quiz-level-selector">
+          <div class="levels-grid" id="levels-grid"></div>
+        </div>
+
+        <div id="quiz-active-box" style="display:none;">
+          <div class="quiz-box">
+            <div class="quiz-head">
+              <button class="btn-back" onclick="backToLevels()">← Түвшин сонгох</button>
+              <div class="q-pills">
+                <span class="q-pill" id="q-level-badge">Хялбар</span>
+                <span class="q-pill" id="q-counter">Асуулт 1 / 10</span>
+                <span class="q-pill" id="q-score-live">Оноо: 0</span>
+                <span class="q-pill streak" id="q-streak">🔥 0</span>
+              </div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="q-progress-fill" style="width:10%"></div></div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options-grid" id="options-grid"></div>
+            <div class="explanation-box" id="explanation-box">
+              <h5>💡 Биологийн тайлбар</h5>
+              <p id="explanation-text"></p>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+              <button class="btn-primary" id="next-btn" style="display:none;" onclick="nextQuestion()">Дараагийн асуулт →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-result-box" style="display:none;">
+          <div class="result-box">
+            <div style="font-size:3rem;margin-bottom:8px;" id="result-emoji">🏆</div>
+            <h2 id="result-title" style="margin-bottom:6px;">Үр дүн</h2>
+            <div style="font-size:2.4rem;font-weight:800;color:var(--emerald-l);margin:8px 0;" id="result-score">0 / 10</div>
+            <p id="result-msg" style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;"></p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+              <button class="btn-back" onclick="backToLevels()">Түвшнүүд рүү</button>
+              <button class="btn-primary" onclick="retryQuiz()">Дахин оролдох ↻</button>
+              <button class="btn-primary" id="next-lvl-btn" onclick="goToNextLevel()">Дараагийн түвшин →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // INTRO BOTANICAL GROWTH ANIMATION (ROOTS -> STEM -> LEAVES -> FLOWER)
+    // =========================================================================
+    let introTimer = null;
+
+    function buildIntroSVG() {
+      return `
+        <svg class="intro-svg" viewBox="0 0 640 420">
+          <defs>
+            <linearGradient id="soilBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(120, 53, 15, 0.35)"/>
+              <stop offset="100%" stop-color="rgba(28, 15, 6, 0.85)"/>
+            </linearGradient>
+            <linearGradient id="introStem" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="60%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#6ee7b7"/>
+            </linearGradient>
+            <linearGradient id="introLeaf" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6ee7b7"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <radialGradient id="flowerGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Soil Layer -->
+          <path d="M 40 282 Q 320 266 600 282 L 600 410 L 40 410 Z" fill="url(#soilBg)"/>
+          <path d="M 40 282 Q 320 266 600 282" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.65"/>
+
+          <!-- Absorbing Water & Mineral Droplets in Soil -->
+          <circle cx="245" cy="345" r="4" fill="#38bdf8" class="g-absorb" style="--tx:45px;--ty:-32px;"/>
+          <circle cx="395" cy="355" r="4" fill="#67e8f9" class="g-absorb" style="--tx:-45px;--ty:-38px;animation-delay:1.5s"/>
+          <circle cx="275" cy="382" r="3.5" fill="#fbbf24" class="g-absorb" style="--tx:35px;--ty:-45px;animation-delay:1.9s"/>
+          <circle cx="365" cy="378" r="3.5" fill="#fbbf24" class="g-absorb" style="--tx:-35px;--ty:-40px;animation-delay:2.2s"/>
+
+          <!-- STAGE 1: ROOTS GROWING DOWNWARD FROM SEED -->
+          <path pathLength="100" d="M 320 278 Q 316 325 320 398" fill="none" stroke="#d97706" stroke-width="5.5" stroke-linecap="round" class="g-root-main"/>
+          <!-- Lateral Roots -->
+          <path pathLength="100" d="M 319 302 Q 282 320 232 342" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" class="g-root-branch"/>
+          <path pathLength="100" d="M 320 315 Q 358 332 412 352" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" class="g-root-branch"/>
+          <path pathLength="100" d="M 319 342 Q 290 365 256 388" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" class="g-root-branch"/>
+          <path pathLength="100" d="M 320 352 Q 354 372 384 394" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" class="g-root-branch"/>
+          <!-- Fine Root Hairs (Үндэсний үсэнцэр) -->
+          <path pathLength="100" d="M 272 324 L 258 314 M 252 334 L 236 356 M 365 335 L 382 322 M 388 344 L 404 366 M 292 362 L 274 358 M 346 370 L 368 364"
+                fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" class="g-root-hair"/>
+
+          <!-- Awakening Seed -->
+          <ellipse cx="320" cy="276" rx="13" ry="9" fill="#f59e0b" stroke="#fde68a" stroke-width="2" class="g-seed"/>
+
+          <!-- STAGE 2: STEM & SIDE BRANCHES GROWING UPWARD -->
+          <path pathLength="100" d="M 320 274 Q 316 175 320 68" fill="none" stroke="url(#introStem)" stroke-width="7.5" stroke-linecap="round" class="g-stem-main"/>
+          <!-- Glowing Xylem Stream inside Stem -->
+          <path d="M 320 272 Q 316 175 320 75" fill="none" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round" class="g-xylem-glow"/>
+          <!-- Branches -->
+          <path pathLength="100" d="M 318 210 Q 282 195 256 175" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" class="g-stem-branch"/>
+          <path pathLength="100" d="M 320 185 Q 358 168 386 146" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" class="g-stem-branch"/>
+
+          <!-- STAGE 3: LEAVES UNFURLING -->
+          <!-- Lower Left Leaf -->
+          <g class="g-leaf-l1">
+            <path d="M 316 232 C 268 232, 240 202, 248 184 C 276 184, 306 206, 316 232 Z" fill="url(#introLeaf)" stroke="#a7f3d0" stroke-width="1.5"/>
+            <path d="M 314 230 Q 282 208 254 190" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity="0.7"/>
+          </g>
+          <!-- Lower Right Leaf -->
+          <g class="g-leaf-r1">
+            <path d="M 322 214 C 370 214, 398 184, 390 166 C 362 166, 332 188, 322 214 Z" fill="url(#introLeaf)" stroke="#a7f3d0" stroke-width="1.5"/>
+            <path d="M 324 212 Q 356 190 384 172" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity="0.7"/>
+          </g>
+          <!-- Branch Left Leaf -->
+          <g class="g-leaf-l2">
+            <path d="M 258 176 C 216 174, 194 146, 206 130 C 232 132, 252 154, 258 176 Z" fill="url(#introLeaf)" stroke="#a7f3d0" stroke-width="1.5"/>
+            <path d="M 256 174 Q 232 154 210 136" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity="0.7"/>
+          </g>
+          <!-- Branch Right Leaf -->
+          <g class="g-leaf-r2">
+            <path d="M 384 148 C 426 146, 448 118, 436 102 C 410 104, 390 126, 384 148 Z" fill="url(#introLeaf)" stroke="#a7f3d0" stroke-width="1.5"/>
+            <path d="M 386 146 Q 410 126 432 108" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity="0.7"/>
+          </g>
+          <!-- Upper Left & Right Leaves -->
+          <g class="g-leaf-l3">
+            <path d="M 317 128 C 276 122, 258 92, 270 76 C 294 82, 310 104, 317 128 Z" fill="#6ee7b7" stroke="#d1fae5" stroke-width="1.5"/>
+          </g>
+          <g class="g-leaf-r3">
+            <path d="M 322 114 C 362 108, 380 78, 368 62 C 344 68, 328 90, 322 114 Z" fill="#6ee7b7" stroke="#d1fae5" stroke-width="1.5"/>
+          </g>
+
+          <!-- Apex Bioluminescent Flower & Transpiration Sparkles -->
+          <g class="g-flower" transform="translate(320, 62)">
+            <circle cx="0" cy="-6" r="34" fill="url(#flowerGlow)"/>
+            <path d="M 0,4 C -18,-6 -20,-28 -4,-34 C 2,-22 4,-8 0,4 Z" fill="#67e8f9" opacity="0.9"/>
+            <path d="M 0,4 C 18,-6 20,-28 4,-34 C -2,-22 -4,-8 0,4 Z" fill="#a5f3fc" opacity="0.9"/>
+            <path d="M 0,4 C -10,-16 10,-16 0,-38 C 12,-20 10,-4 0,4 Z" fill="#ecfdf5"/>
+            <circle cx="0" cy="-12" r="5" fill="#fbbf24"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function playIntroAnimation() {
+      clearTimeout(introTimer);
+      const overlay = document.getElementById('intro-overlay');
+      const host = document.getElementById('intro-svg-host');
+      overlay.classList.remove('hidden');
+      host.innerHTML = buildIntroSVG();
+      introTimer = setTimeout(closeIntro, 4700);
+    }
+
+    function closeIntro() {
+      clearTimeout(introTimer);
+      document.getElementById('intro-overlay').classList.add('hidden');
+    }
+
+    function replayIntroAnimation() {
+      if (window.innerWidth <= 860) document.getElementById('sidebar').classList.remove('open');
+      playIntroAnimation();
+    }
+
+    // =========================================================================
+    // FULL DATA: 4 TOPICS + DETAILED THEORY + HOTSPOTS + 120 QUESTIONS
+    // =========================================================================
+    const TOPICS = [
+      {
+        id: '6.1',
+        num: '6.1',
+        page: '70-р хуудас',
+        title: 'Олон эст бие махбодын биеэр бодис зөөвөрлөгдөх нь',
+        theory: [
+          {
+            icon: '⚡', title: 'Метаболизм ба Энерги',
+            html: `<p>Амьд бие үүсэж хөгжихөөс үхэх хүртэл явагдах бодисын солилцоог <b>метаболизм</b> гэнэ. Хоёр үндсэн чиглэлтэй:</p>
+            <ul>
+              <li><b>Анаболизм (Ижилсэхүй):</b> Энгийн бага молекулт нэгдлүүдээс өндөр молекулт нийлмэл бодис нийлэгжих (жишээ нь: глюкоз → цардуул, амин хүчил → уураг). Энэ үед <b>ГФА зарцуулагдана</b>.</li>
+              <li><b>Катаболизм (Ондоошихуй):</b> Нийлмэл бодис задарч энгийн нэгдэл болох (жишээ нь: эсийн амьсгал). Энэ үед <b>ГФА энерги чөлөөлөгдөнө</b>.</li>
+            </ul>`
+          },
+          {
+            icon: '🧊', title: 'Гадаргуугийн талбай ба Эзэлхүүний харьцаа (SA:V)',
+            html: `<p>Нэг эст бие махбод жижиг учир SA:V харьцаа маш өндөр, бодис зөвхөн <b>диффузээр</b> богино зайд хангагдана.</p>
+            <div class="formula-box">1 см шоо: SA = 6 см², V = 1 см³ → SA:V = <b>6 : 1</b><br>3 см шоо: SA = 54 см², V = 27 см³ → SA:V = <b>2 : 1</b></div>
+            <p>Олон эст том бие махбодод SA:V харьцаа огцом буурч, дотоод эсүүд гадна орчноос холддог тул <b>тусгай дамжуулах систем</b> (ургамалд ксилем/флоэм, амьтанд цусны эргэлт) зайлшгүй шаардлагатай.</p>`
+          },
+          {
+            icon: '🔬', title: 'Мембраны зөөвөрлөлтийн хэлбэрүүд',
+            html: `<table class="compare-table">
+              <tr><th>Хэлбэр</th><th>Чиглэл</th><th>ГФА</th><th>Онцлог</th></tr>
+              <tr><td><b>Энгийн диффуз</b></td><td>Их → Бага</td><td>Үгүй</td><td>O₂, CO₂ зэрэг жижиг туйлт бус молекул</td></tr>
+              <tr><td><b>Хөнгөвчилсөн</b></td><td>Их → Бага</td><td>Үгүй</td><td>Суваг/зөөгч уургаар ион, глюкоз</td></tr>
+              <tr><td><b>Осмос</b></td><td>Ψ их → Ψ бага</td><td>Үгүй</td><td>Хагас нэвтрүүлэгч мембранаар ус</td></tr>
+              <tr><td><b>Идэвхтэй</b></td><td>Бага → Их</td><td><b>Тийм</b></td><td>Ион шахуурга (K⁺, NO₃⁻)</td></tr>
+            </table>`
+          },
+          {
+            icon: '🌊', title: 'Масс урсгал (Mass Flow) ба Ургамал, Амьтны ялгаа',
+            html: `<ul>
+              <li><b>Масс урсгал:</b> Олон эст бие махбодод ус ба ууссан бодисууд бүхлээрээ <b>даралтын зөрүүний</b> дагуу нэг ижил чиглэлд урсах үзэгдэл.</li>
+              <li><b>Амьтад:</b> Зүрх нь механик шахуурга болж битүү судсаар цус шахдаг.</li>
+              <li><b>Ургамал:</b> Зүрхгүй бөгөөд транспирацын таталт (ксилем) болон осмосын гидростатик даралтын зөрүү (флоэм) ашигладаг.</li>
+            </ul>`
+          }
+        ],
+        levels: {
+          easy: [
+            { q: 'Амьд биед явагдах бодисын солилцооны нийлбэр үйл явцыг юу гэж нэрлэдэг вэ?', opts: ['Метаболизм', 'Транспирац', 'Осмос', 'Диффуз'], ans: 0, exp: 'Амьд бие үүсэж хөгжихөөс үхэх хүртэл тасралтгүй явагдах бодисын солилцоог метаболизм гэнэ.' },
+            { q: 'Гаднаас эсэд орсон бага молекултай нэгдлүүдээс өндөр молекулт нийлмэл бодис нийлэгжих үйл явцыг юу гэх вэ?', opts: ['Катаболизм (ондоошихуй)', 'Анаболизм (ижилсэхүй)', 'Плазмолиз', 'Экзоцитоз'], ans: 1, exp: 'Анаболизм буюу ижилсэхүй нь энгийн бага молекулт бодисуудаас энерги зарцуулан нийлмэл бодис үүсгэх процесс юм.' },
+            { q: 'Эсийн доторх нийлмэл бодис задарч энерги чөлөөлөгдөх үйл явцыг юу гэдэг вэ?', opts: ['Анаболизм', 'Катаболизм', 'Диффуз', 'Симпласт'], ans: 1, exp: 'Катаболизм буюу ондоошихуйн үед өндөр молекулт бодис задарч энерги (ГФА) болон эцсийн бүтээгдэхүүн үүсгэнэ.' },
+            { q: 'Эсийн мембранаар бодис концентрацийн ихээс бага руу энерги зарцуулахгүй зөөвөрлөгдөхийг юу гэх вэ?', opts: ['Идэвхтэй зөөвөрлөлт', 'Идэвхгүй зөөвөрлөлт', 'Эндоцитоз', 'Пиноцитоз'], ans: 1, exp: 'Идэвхгүй зөөвөрлөлт (диффуз, осмос) нь энерги (ГФА) зарцуулахгүйгээр концентрацийн градиентын дагуу явагдана.' },
+            { q: 'Идэвхтэй зөөвөрлөлтийн үед ямар энергийн эх үүсвэрийг заавал зарцуулдаг вэ?', opts: ['Нарны гэрэл', 'ГФА (АТФ)', 'Дулааны энерги', 'Глюкозын талст'], ans: 1, exp: 'Идэвхтэй зөөвөрлөлт нь концентрацийн градиентын эсрэг явагддаг тул ГФА (гурван фосфорт аденозин) зарцуулдаг.' },
+            { q: 'Амьд биеийн хэмжээ томрох тусам гадаргуугийн талбайг эзэлхүүнд харьцуулсан харьцаа (SA:V) хэрхэн өөрчлөгддөг вэ?', opts: ['Ихэснэ', 'Багасна', 'Өөрчлөгдөхгүй', 'Тэг болно'], ans: 1, exp: 'Бие махбод томроход эзэлхүүн нь гадаргуугийн талбайгаас илүү хурдан өсдөг тул SA:V харьцаа багасдаг.' },
+            { q: 'Дараах бодисуудын аль нь эсийн мембраны бичил сүвээр хялбар нэвтэрч чадах бага молекулт нэгдэл вэ?', opts: ['Цардуул', 'Уураг', 'Амин хүчил', 'Гликоген'], ans: 2, exp: 'Амин хүчил, глюкоз, глицерол зэрэг бага молекулт бодис нэвтрэх бол цардуул, уураг, гликоген зэрэг макромолекулууд нэвтэрч чаддаггүй.' },
+            { q: 'Усны молекул хагас нэвтрүүлэгч мембранаар их концентрацитай (бага уусагчтай) хэсгээс бага руу шилжих үзэгдлийг юу гэх вэ?', opts: ['Осмос', 'Фагоцитоз', 'Транслокац', 'Гуттаци'], ans: 0, exp: 'Усны молекул хагас нэвтрүүлэгч мембранаар усны потенциал ихээс бага руу шилжихийг осмос гэнэ.' },
+            { q: 'Нэг эст амьд бие (жишээ нь амёб) бодисын солилцоогоо зөвхөн ямар замаар хангаж чаддаг вэ?', opts: ['Цусны эргэлтээр', 'Ксилем хоолойгоор', 'Эсийн гадаргуугаар явагдах диффузээр', 'Флоэмээр'], ans: 2, exp: 'Нэг эст бие махбод жижиг хэмжээтэй, SA:V харьцаа их тул диффузийн зай маш богино байдаг.' },
+            { q: 'Ургамлын биеэр ус ба шим бодисыг хол зайд зөөвөрлөх үндсэн дамжуулах эдүүд аль нь вэ?', opts: ['Ксилем ба флоэм', 'Арьс ба булчин', 'Мэдрэл ба цус', 'Кутикул ба амсар'], ans: 0, exp: 'Ургамалд модлог буюу ксилем, долон буюу флоэм гэсэн хоёр үндсэн дамжуулах эд байдаг.' }
+          ],
+          medium: [
+            { q: 'Олон эст том бие махбодод яагаад тусгай зөөвөрлөх тогтолцоо зайлшгүй шаардлагатай болдог вэ?', opts: ['Эс бүр бие даан фотосинтез хийдэг тул', 'SA:V харьцаа багасаж, дотоод эсүүдэд диффуз хангалтгүй болдог тул', 'Усны молекул диффузэд ордоггүй тул', 'Катаболизм зогсдог тул'], ans: 1, exp: 'Олон эст бие махбодын SA:V харьцаа бага бөгөөд дотоод эсүүд гадаад орчноос хол тул диффузээр хангагдах боломжгүй.' },
+            { q: '1 см, 2 см, 3 см талтай шоо хэлбэртэй 3 биеийн аль нь хамгийн их SA:V харьцаатай вэ?', opts: ['1 см талтай шоо (6:1)', '2 см талтай шоо (3:1)', '3 см талтай шоо (2:1)', 'Бүгд ижил'], ans: 0, exp: '1 см шооны талбай = 6, эзэлхүүн = 1 тул харьцаа 6:1. Хэмжээ жижиг байх тусам SA:V их байна.' },
+            { q: 'Амьтны ба ургамлын хол зайн зөөвөрлөлтийн гол нийтлэг шинж юу вэ?', opts: ['Хоёулаа зүрхний шахуургаар ажиллана', 'Хоёулаа масс урсгалын (даралтын зөрүүний) зарчмаар бодис зөөвөрлөнө', 'Хоёулаа гемоглобин ашиглана', 'Хоёуланд нь зөвхөн нэг чиглэлд урсана'], ans: 1, exp: 'Амьтны цус болон ургамлын ксилем, флоэм дэх шингэн нь даралтын зөрүүгээр нэгэн зэрэг бөөнөөрөө буюу масс урсгалаар шилждэг.' },
+            { q: 'Хөнгөвчилсөн диффуз нь энгийн диффузээс юугаараа ялгаатай вэ?', opts: ['ГФА энерги зарцуулдаг', 'Мембраны өвөрмөц зөөгч ба сувгийн уураг оролцдог', 'Концентрацийн градиентын эсрэг явдаг', 'Зөвхөн усанд явагддаг'], ans: 1, exp: 'Хөнгөвчилсөн диффуз нь идэвхгүй зөөвөрлөлт хэдий ч мембраны туйлт бус липидээр шууд гарч чадахгүй туйлт бодисыг сувгийн уургаар дамжуулдаг.' },
+            { q: 'Идэвхтэй зөөвөрлөлтийн үед ионы шахуурга хэрхэн ажилладаг вэ?', opts: ['Бодисыг бага концентрациас их рүү ГФА ашиглан зөөнө', 'Бодисыг ихээс бага руу аяндаа урсгана', 'Зөвхөн хийн солилцоо хийнэ', 'Мембраныг уусгана'], ans: 0, exp: 'Ионы шахуурга (уураг) нь ГФА-ийн энергийг ашиглан хэлбэрээ өөрчилж ионыг концентрацийн градиентын эсрэг зөөвөрлөнө.' },
+            { q: 'Цитоплазмын урсгал (циклоз) нь эсийн доторх зөөвөрлөлтөд ямар үүрэгтэй вэ?', opts: ['Бодисыг эсийн дотор хурдан тараах', 'Эсийн ханыг хатууруулах', 'Хлоропластыг устгах', 'Мембраныг хаах'], ans: 0, exp: 'Цитоплазмын эргэлдэх урсгал нь шим бодис, эрхтэнцрийг эсийн дотор жигд, хурдан хуваарилахад тусалдаг.' },
+            { q: 'Хэрэв эсийн амьсгал (митохондрийн үйл ажиллагаа) зогсвол аль зөөвөрлөлт шууд саатах вэ?', opts: ['Энгийн диффуз', 'Осмос', 'Идэвхтэй зөөвөрлөлт', 'Хөнгөвчилсөн диффуз'], ans: 2, exp: 'Митохондри ГФА нийлэгжүүлдэг тул тэр нь зогсоход ГФА шаарддаг идэвхтэй зөөвөрлөлт саатна.' },
+            { q: 'Ургамал, амьтны зөөвөрлөлтийн тогтолцооны гол ялгааг сонгоно уу.', opts: ['Ургамал хий зөөвөрлөх тусгай цусны эстэй', 'Ургамлын зөөвөрлөлтөд зүрх мэт шахуурга эрхтэн байхгүй', 'Амьтанд зөвхөн ус зөөвөрлөгдөнө', 'Ургамалд идэвхтэй зөөвөрлөлт явагдахгүй'], ans: 1, exp: 'Амьтад зүрхний агшилтаар цусаа шахдаг бол ургамал транспирацын таталт болон осмосын даралтын зөрүүг ашигладаг.' },
+            { q: 'Эсийн мембранаар өндөр молекулт бодис (уураг г.м) цэврүү үүсгэн гадагшлах үзэгдлийг юу гэх вэ?', opts: ['Экзоцитоз', 'Эндоцитоз', 'Плазмолиз', 'Диализ'], ans: 0, exp: 'Гольджийн аппаратаас үүссэн цэврүү плазмын мембрантай нийлж бодисыг гадагшлуулахыг экзоцитоз гэнэ.' },
+            { q: 'Бие махбодын бодисын солилцооны эрчим их байх тусам зөөвөрлөх системд ямар шаардлага тавигдах вэ?', opts: ['Зөөвөрлөлтийн хурд удаан байх', 'Хүчилтөрөгч, шим бодисыг хурдан хүргэх өндөр хүчин чадалтай байх', 'SA:V харьцаа тэг байх', 'Дамжуулах хоолойгүй байх'], ans: 1, exp: 'Бодисын солилцооны эрчим өндөр амьд биед эрчим хүч, шим тэжээлийн хэрэгцээ их тул хурдан зөөвөрлөх тогтолцоо шаардлагатай.' }
+          ],
+          hard: [
+            { q: 'Яагаад зарим жижиг биетэй хавтгай өт (жишээ нь цагаан хорхой) цусны эргэлтийн тогтолцоогүй ч амьдарч чаддаг вэ?', opts: ['Хөөрөх чиглэлд ксилемтэй тул', 'Хавтгай хэлбэр нь гадаргуугийн талбайг ихэсгэж, SA:V харьцаа өндөр байдаг тул', 'Катаболизм огт явагддаггүй тул', 'Зөвхөн идэвхтэй зөөвөрлөлт хийдэг тул'], ans: 1, exp: 'Бие нь хавтгай ба нимгэн тул эс бүр гадаад орчинд ойр, SA:V харьцаа их байж диффузээр хангагдана.' },
+            { q: 'Эсийн мембраны зөөвөрлөлтийг судлах туршилтад эсийг цианидаар (эсийн амьсгалыг дарангуйлагч) үйлчлэхэд К+ ионы шингээлт 90%-иар буурав. Үүнээс ямар дүгнэлт хийж болох вэ?', opts: ['К+ ион зөвхөн осмосоор ордог', 'К+ ионы шингээлт нь ГФА шаарддаг идэвхтэй зөөвөрлөлтөөс хамаарна', 'К+ ион мембраныг гэмтээсэн', 'Цианид усны потенциалыг тэглэсэн'], ans: 1, exp: 'Цианид ГФА-ийн нийлэгжилтийг зогсоодог. К+ ионы шингээлт эрс буурсан нь энэ процесс идэвхтэй зөөвөрлөлтөөр явагддагийг батална.' },
+            { q: 'Фикийн хуулиар диффузийн хурд юунаас урвуу хамааралтай вэ?', opts: ['Гадаргуугийн талбайгаас', 'Концентрацийн зөрүүнээс', 'Диффузийн туулах зайн зузаанаас', 'Температураас'], ans: 2, exp: 'Диффузийн хурд ∝ (Талбай × Концентрацийн зөрүү) / Зайн зузаан. Зай холдох тусам диффуз огцом удааширна.' },
+            { q: 'Бодисын солилцооны нийлэгжилтийн (анаболизм) үед заавал ямар нөхцөл биелэх ёстой вэ?', opts: ['Катаболизмын явцад чөлөөлөгдсөн ГФА энергийг ашиглах', 'Эс үхэж хоолой үүсгэх', 'Зөвхөн ус гадагшлах', 'Флоэм устах'], ans: 0, exp: 'Анаболизм ба катаболизм харилцан уялдаатай: катаболизм нь анаболизмд шаардлагатай ГФА ба завсрын бодисыг нийлүүлдэг.' },
+            { q: 'Том хөхтөн амьтантай харьцуулахад модонд хийн солилцооны цусны систем яагаад хэрэггүй байдаг вэ?', opts: ['Мод О2 болон СО2-ыг огт хэрэглэдэггүй', 'Ургамлын амьд эсүүд гадаргууд ойр эсвэл навчны агаарын завсарт байрлаж, амьсгалын эрчим бага байдаг', 'Мод зөвхөн агааргүй амьсгал хийнэ', 'Ксилем хүчилтөрөгчийг гемоглобиноор зөөнө'], ans: 1, exp: 'Ургамлын ишний дотор тал ихэвчлэн үхсэн эс (ксилем) байдаг бол амьд эсүүд гадна давхарга болон навчинд байрлан хийн солилцоог амсар, сэвээр явуулдаг.' },
+            { q: 'Хэрэв 4 см талтай шоон эдийн SA:V харьцааг 1 см талтай 64 жижиг шоо болгон хуваасантай харьцуулбал ямар ялгаа гарах вэ?', opts: ['Нийт эзэлхүүн өөрчлөгдөнө', 'Нийт гадаргуугийн талбай 4 дахин ихсэж SA:V эрс нэмэгдэнэ', 'SA:V харьцаа багасна', 'Ялгаа гарахгүй'], ans: 1, exp: '4 см шооны SA=96, V=64 -> SA:V=1.5. Харин 64 ширхэг 1 см шооны SA=384, V=64 -> SA:V=6. Жижигрүүлснээр гадаргуу 4 дахин өснө.' },
+            { q: 'Олон эст ургамлын бие дэх зөөвөрлөлтийг «масс урсгал» гэж үздэгийн учир юу вэ?', opts: ['Зөвхөн ганц молекул шилждэг', 'Уусмалын бүх бүрэлдэхүүн хэсэг гидростатик даралтын зөрүүгээр нэг ижил чиглэлд хамт урсдаг', 'Диффузээр сарнидаг', 'Эс хоорондын мембраныг байнга задалдаг'], ans: 1, exp: 'Масс урсгалын үед ус болон ууссан бодисууд бүхлээрээ даралтын градиентын дагуу жигд хурдаар шилжинэ.' },
+            { q: 'Харьцангуй хуурай орчинд амьдардаг ургамлын навчны гадаргууд лаван давхарга байгаа нь SA:V-тэй хэрхэн холбогдох вэ?', opts: ['Усны ууршилтыг бууруулж гадаргуугаар ус алдахыг хязгаарлана', 'Гадаргуугийн талбайг 10 дахин томруулна', 'Идэвхтэй зөөвөрлөлтийг зогсооно', 'Амьсгалыг зогсооно'], ans: 0, exp: 'Навч нь гэрэл шингээх их гадаргуутай байх ёстой ч энэ нь их ус алдах эрсдэл дагуулдаг тул ус үл нэвтрүүлэх кутикулаар хамгаалагддаг.' },
+            { q: 'Эукариот эсийн дотор мембрант эрхтэнцрүүд үүссэний зөөвөрлөлтийн ач холбогдол юу вэ?', opts: ['Эсийн хэмжээ прокариотоос том байсан ч дотоод зайг тусгаарлаж бодисын солилцоог оновчтой удирдах боломж олгосон', 'Зөвхөн эсийг үхүүлэх', 'SA:V-ийг тэглэх', 'Мембраныг уусгах'], ans: 0, exp: 'Компартментализаци буюу эрхтэнцрээр тусгаарлагдсан бүтэц нь концентрацийн орон нутгийн градиент үүсгэж том эсийн дотор зөөвөрлөлтийг зохицуулдаг.' },
+            { q: 'Уусмал дахь глюкозын концентраци эсийн доторхтой тэнцүү үед ч эс рүү глюкоз нэмж оруулах шаардлагатай бол ямар механизм ажиллах вэ?', opts: ['Энгийн диффуз', 'Осмос', 'Натри-глюкозын хам зөөвөрлөгч буюу идэвхтэй зөөвөрлөлт', 'Плазмолиз'], ans: 2, exp: 'Концентраци тэнцүү буюу эсрэг үед бодисыг оруулахад ГФА зарцуулдаг идэвхтэй буюу хоёрдогч идэвхтэй зөөвөрлөлт шаардлагатай.' }
+          ]
+        }
+      },
+      {
+        id: '6.2',
+        num: '6.2',
+        page: '72-р хуудас',
+        title: 'Ургамлын флоэм, ксилемийн бүтэц, үүрэг',
+        theory: [
+          {
+            icon: '💧', title: 'Ксилем (Модлог) — Ус ба Эрдэс давс',
+            html: `<ul>
+              <li><b>Үүрэг:</b> Ус ба ууссан эрдэс ионыг үндэснээс иш, навч руу <b>зөвхөн дээш (хөөрөх чиглэлд)</b> дамжуулах, мөн механик тулгуур болох.</li>
+              <li><b>Бүтэц:</b> Гуурс (трахей — хөндлөн ханагүй тасралтгүй өргөн хоолой) ба трахеид (үзүүр нь шовх, сүвтэй).</li>
+              <li><b>Эсийн онцлог:</b> Боловсроод цитоплазмгүй <b>үхсэн эс</b> болдог. Эсийн хана нь <b>лигнин</b> бодисоор (цагираг, мушгиа, шаталсан, сүвт хэлбэрээр) зузаарч ус нэвтрүүлэхгүй ба сөрөг даралтад шалчийхгүй. Сүвүүд нь усыг хажуу тийш нэвтрүүлнэ.</li>
+            </ul>`
+          },
+          {
+            icon: '🍯', title: 'Флоэм (Долон) — Шим бодисын транслокац',
+            html: `<ul>
+              <li><b>Үүрэг:</b> Фотосинтезээр үүссэн органик бодисыг (голчлон <b>сахароз</b>, мөн амин хүчил) эх үүсвэрээс (source — навч) хэрэглэгч рүү (sink — үндэс, жимс, нахиа) <b>хоёр чиглэлд (↑↓)</b> зөөх.</li>
+              <li><b>Шигшүүрт хоолой:</b> <b>Амьд эс</b> боловч шүүс урсах зай гаргахын тулд боловсрохдоо <b>бөөм, рибосом, вакуоль</b> уусдаг. Хоёр эсийн заагт сүв бүхий <b>шигшүүрт илтэс</b> үүснэ.</li>
+              <li><b>Дагавар эс:</b> Бөөм болон олон <b>митохондритой</b> амьд эс. Плазмодесмээр шигшүүрт хоолойд ГФА, уураг өгч сахарозыг ачна.</li>
+            </ul>`
+          },
+          {
+            icon: '📊', title: 'Ксилем ба Флоэмийн харьцуулалт',
+            html: `<table class="compare-table">
+              <tr><th>Шинж</th><th>Ксилем (Модлог)</th><th>Флоэм (Долон)</th></tr>
+              <tr><td>Зөөх бодис</td><td>Ус ба эрдэс ион</td><td>Сахароз, амин хүчил</td></tr>
+              <tr><td>Чиглэл</td><td>Нэг чиглэлд (Дээш ↑)</td><td>Хоёр чиглэлд (↑↓)</td></tr>
+              <tr><td>Эсийн төлөв</td><td>Үхсэн хөндий хоолой</td><td>Амьд эс (дагавар эстэй)</td></tr>
+              <tr><td>Ханын бодис</td><td>Лигнин + Целлюлоз</td><td>Целлюлоз (Лигнингүй)</td></tr>
+              <tr><td>Механизм</td><td>Транспирацын таталт (сөрөг Р)</td><td>Масс урсгал (эерэг Р)</td></tr>
+            </table>`
+          },
+          {
+            icon: '🌿', title: 'Эрхтнүүд дэх байрлал',
+            html: `<ul>
+              <li><b>Хос талт үндэс:</b> Төвдөө од/Х хэлбэртэй ксилем, салаануудын завсарт флоэм байрлана (суналтад тэсвэртэй).</li>
+              <li><b>Хос талт иш:</b> Дамжуулах багц цагираг хэлбэрээр байрлана — дотор талд ксилем, дунд нь камби, гадна талд флоэм.</li>
+              <li><b>Навчны судал:</b> Дээд талд ксилем, доод талд флоэм оршино.</li>
+            </ul>`
+          }
+        ],
+        levels: {
+          easy: [
+            { q: 'Ургамалд ус ба эрдэс давсыг үндэснээс навч руу зөөвөрлөх үүрэгтэй эд аль нь вэ?', opts: ['Флоэм (долон)', 'Ксилем (модлог)', 'Эпидермис', 'Камби'], ans: 1, exp: 'Ксилем буюу модлогийн гуурсаар ус болон ууссан эрдэс ионууд үндэснээс дээш хөөрөх чиглэлд зөөвөрлөгдөнө.' },
+            { q: 'Фотосинтезээр навчинд нийлэгжсэн шим бодисыг ургамлын бусад хэсэгт зөөвөрлөдөг эд аль нь вэ?', opts: ['Ксилем (модлог)', 'Флоэм (долон)', 'Колленхим', 'Пробка'], ans: 1, exp: 'Флоэм буюу долонгийн шигшүүрт хоолойгоор шим бодис (голчлон сахароз) зөөвөрлөгдөнө.' },
+            { q: 'Ксилемийн ус дамжуулагч эсүүд боловсорч гүйцсэний дараа ямар байдалтай байдаг вэ?', opts: ['Олон бөөмтэй амьд эс', 'Цитоплазмгүй үхсэн эс', 'Хлоропластаар дүүрэн эс', 'Вакуоль нь маш том эс'], ans: 1, exp: 'Ксилемийн гуурс ба трахеидын эсүүд нь ус саадгүй урсах хөндий хоолой үүсгэхийн тулд боловсроод үхсэн эс болдог.' },
+            { q: 'Ксилемийн эсийн хана ямар хатуу бодисоор зузаарч бат бөх болсон байдаг вэ?', opts: ['Цардуул', 'Лигнин', 'Гликоген', 'Уураг'], ans: 1, exp: 'Ксилемийн хана ус үл нэвтрүүлэгч, маш бат бөх лигнин бодисоор зузаардаг тул сөрөг даралтад шалчийдаггүй.' },
+            { q: 'Флоэмийн шигшүүрт хоолойн эсүүд амьд уу, үхсэн үү?', opts: ['Үхсэн эс', 'Амьд эс', 'Мөөгөнцрийн эс', 'Түр зуурын эс'], ans: 1, exp: 'Шигшүүрт хоолойн эсүүд нь амьд эс бөгөөд плазмын мембран болон цитоплазмын нимгэн давхаргатай.' },
+            { q: 'Флоэмийн шигшүүрт хоолойгоор голчлон ямар нүүрс ус зөөвөрлөгддөг вэ?', opts: ['Сахароз', 'Цардуул', 'Эслэг (целлюлоз)', 'Хитин'], ans: 0, exp: 'Сахароз нь усанд сайн уусдаг, урвалд амархан ордоггүй (ангижруулагч бус сахар) тул флоэмээр зөөвөрлөгдөх гол хэлбэр болдог.' },
+            { q: 'Шигшүүрт хоолойн хажууд оршиж, түүнд энерги ба уургаар тусалдаг эсийг юу гэж нэрлэдэг вэ?', opts: ['Хаагч эс', 'Дагавар (дагуул) эс', 'Үсэнцэр эс', 'Трахеид'], ans: 1, exp: 'Дагавар эс нь бөөм болон олон митохондритой бөгөөд шигшүүрт хоолойд ГФА, уураг, нуклейн хүчил дамжуулдаг.' },
+            { q: 'Ксилем доторх шингэний урсгал ямар чиглэлд явагддаг вэ?', opts: ['Зөвхөн дээшээ (хөөрөх чиглэлд)', 'Зөвхөн доошоо', 'Дээш болон доош хоёр чиглэлд', 'Гадагшаа агаар руу'], ans: 0, exp: 'Ксилемээр ус ба эрдэс бодис үндэснээс иш, навч руу зөвхөн нэг чиглэлд (хөөрөх чиглэлд) зөөвөрлөгдөнө.' },
+            { q: 'Флоэмийн шигшүүрт хоолойн хоёр эсийн уулзварын хөндлөн хана юу үүсгэдэг вэ?', opts: ['Каспарын зурвас', 'Сүв бүхий шигшүүрт илтэс', 'Лигнинэн таглаа', 'Вакуоль'], ans: 1, exp: 'Хоёр шигшүүрт эсийн хооронд олон сүвтэй шигшүүрт илтэс (sieve plate) үүсэж шим бодис чөлөөтэй дамжина.' },
+            { q: 'Ксилем ургамалд ус дамжуулахаас гадна өөр ямар чухал үүрэг гүйцэтгэдэг вэ?', opts: ['Фотосинтез явуулах', 'Ургамлын тулгуур (механик) үүрэг', 'Гэрэл шингээх', 'Сахар нийлэгжүүлэх'], ans: 1, exp: 'Лигнинээр зузаарсан хана нь модыг бат бөх байлгаж тулгуур үүрэг гүйцэтгэдэг.' }
+          ],
+          medium: [
+            { q: 'Шигшүүрт хоолойн эс боловсрох үед бөөм, митохондри, вакуоль зэрэг нь уусаж үгүй болдогийн шалтгаан юу вэ?', opts: ['Эсийг үхүүлэхийн тулд', 'Шим бодис хоолойгоор урсах эсэргүүцлийг багасгаж орон зайг чөлөөлөхийн тулд', 'Ус шингээхгүй байхын тулд', 'Лигнин үүсгэхийн тулд'], ans: 1, exp: 'Том эрхтэнцрүүд үгүй болсноор шүүс саадгүй, хурдан масс урсгалаар урсах боломж бүрддэг.' },
+            { q: 'Дагавар эсийн дотор ямар эрхтэнцэр хамгийн олон тоотой байдаг вэ, яагаад?', opts: ['Хлоропласт — фотосинтез хийхэд', 'Митохондри — сахароз ачихад шаардлагатай ГФА ихээр үйлдвэрлэхэд', 'Лизосом — эсийг задлахад', 'Вакуоль — ус хадгалахад'], ans: 1, exp: 'Дагавар эс сахарозыг идэвхтэй тээвэрлэлтээр шигшүүрт хоолойд ачдаг тул ГФА үйлдвэрлэгч митохондри маш их агуулдаг.' },
+            { q: 'Ксилемийн цорго (трахей) ба трахеидын бүтцийн гол ялгаа юу вэ?', opts: ['Трахейн эсүүдийн хөндлөн хана бүрэн уусаж өргөн тасралтгүй хоолой үүсгэдэг', 'Трахеид амьд эс байдаг', 'Трахей лигнингүй байдаг', 'Трахеид зөвхөн шим бодис зөөнө'], ans: 0, exp: 'Трахей (цорго) нь хөндлөн ханагүй тул ус хамгийн хурдан урсдаг бол трахеидын үзүүр шовх, хөндлөн хана сүвтэй хэвээр үлддэг.' },
+            { q: 'Флоэм дэх шим бодисын зөөвөрлөлт (транслокац) ямар чиглэлд явагддаг вэ?', opts: ['Зөвхөн доошоо үндэс рүү', 'Зөвхөн дээшээ орой руу', 'Дээш болон доош хоёр чиглэлд (эх үүсвэрээс хэрэглэгч рүү)', 'Зөвхөн хажуу тийш'], ans: 2, exp: 'Навчнаас үндэс рүү төдийгүй хавар үндэс/булцуунд нөөцлөгдсөн бодис нахиа руу дээшээ ч зөөвөрлөгдөнө.' },
+            { q: 'Хос талт ургамлын ишний хөндлөн огтлолд дамжуулах багц хэрхэн байрладаг вэ?', opts: ['Эмх замбараагүй тархсан', 'Цагираг хэлбэрээр тойрч байрлана (дотор талд ксилем, гадна талд флоэм)', 'Төвдөө ганц багц байна', 'Гадна талд нь ксилем байна'], ans: 1, exp: 'Хос талт ургамлын ишинд дамжуулах багц захын дагуу цагираглан байрлах ба төв талд ксилем, гадна талд флоэм оршино.' },
+            { q: 'Хос талт ургамлын үндэсний хөндлөн огтлолд ксилем ба флоэм ямар хэлбэрээр харагддаг вэ?', opts: ['Ксилем төвдөө од/Х хэлбэртэй, салааны хооронд флоэм байрлана', 'Захаар цагираглаж байрлана', 'Флоэм төвдөө ганцаараа байна', 'Зөвхөн трахеид байна'], ans: 0, exp: 'Үндсэнд ксилем нь төвийн цилиндрт Х буюу од хэлбэр үүсгэн, уян хатан суналтад тэсвэртэй байрладаг.' },
+            { q: 'Нүцгэн үрт ургамал (нарс, гацуур г.м)-ын флоэмийн бүтцийн онцлог юу вэ?', opts: ['Флоэм огт байхгүй', 'Дагавар эс байхгүй тул зэргэлдээх амьд паренхим (альбуминт) эсүүд үүргийг нь гүйцэтгэнэ', 'Ксилем нь амьд байна', 'Лигнин байхгүй'], ans: 1, exp: 'Далд үрт ургамал дагавар эстэй байдаг бол нүцгэн үртэнд дагавар эсийн үүргийг зэргэлдээх амьд эсүүд орлодог.' },
+            { q: 'Ксилемийн ханан дахь лигнинжилт яагаад цагираг, мушгиа, эсвэл сүвт хэлбэртэй байдаг вэ?', opts: ['Ургамал өсөх үед сунах боломж олгох болон усыг хажуугийн эсүүд рүү сүвээр нэвтрүүлэх', 'Ус дотор нь хөлдөхгүй байх', 'Хлорофилл үүсгэх', 'Гэрэл нэвтрүүлэх'], ans: 0, exp: 'Залуу хэсэгт цагираг ба мушгиа зузаарал нь гуурсыг сунах боломжийг олгодог бол сүвүүд нь усыг хажуу тийш түгээнэ.' },
+            { q: 'Дагавар эс ба шигшүүрт хоолойн эс хоорондоо юугаар холбогдож бодис солилцдог вэ?', opts: ['Сүвтэй шигшүүрт илтсээр', 'Плазмодесмээр (цитоплазмын гүүр)', 'Лигниний сувгаар', 'Амсраар'], ans: 1, exp: 'Дагавар эс ба шигшүүрт хоолой нь олон тооны плазмодесмээр холбогдож ГФА, уураг, сахарозыг дамжуулдаг.' },
+            { q: 'Модны их биеийг тойруулан холтос буюу долонг (флоэмийг) хуулбал ямар үр дагавар гарах вэ?', opts: ['Навчнаас үндэс рүү шим бодис очихгүй болж үндэс үхнэ', 'Навч руу ус шууд тасарна', 'Ксилем илүү хурдан ургана', 'Үндэс илүү томорно'], ans: 0, exp: 'Холтосны дотор талд флоэм байрладаг тул түүнийг хуулахад үндэс шим тэжээлгүй болж ургамал үхнэ.' }
+          ],
+          hard: [
+            { q: 'Флоэмийн масс урсгалын таамаглалаар (Мюнхийн загвар) эх үүсвэр (source) хэсэгт сахароз шигшүүрт хоолойд ачигдмагц ямар үйл явц дагалдан өрнөх вэ?', opts: ['Усны потенциал ихсэж ус гадагшилна', 'Усны потенциал буурч зэргэлдээх ксилемээс ус осмосоор орж гидростатик даралт өснө', 'Ксилем бөглөрнө', 'Шигшүүрт илтэс хаагдана'], ans: 1, exp: 'Сахароз идэвхтэй ачигдсанаар шигшүүрт хоолойн усны потенциал сөрөг болж, ксилемээс ус осмосоор орсноор өндөр даралт үүсэж шим бодис хэрэглэгч рүү түлхэгдэнэ.' },
+            { q: 'Хэрэв навчны флоэмд сахароз ачих явцыг бодисын солилцооны хорт бодисоор саатуулбал ямар өөрчлөлт гарах вэ?', opts: ['Үндсэнд очих шим бодисын хэмжээ буурч, навчинд цардуул хуримтлагдана', 'Ксилемийн усны урсгал эрс хурдсана', 'Дагавар эс бөөмөө устгана', 'Сахароз глюкоз болж ууршина'], ans: 0, exp: 'Сахароз ачих нь ГФА шаарддаг идэвхтэй процесс тул саатвал навчинд нийлэгжсэн сахар тээвэрлэгдэхгүй хуримтлагдана.' },
+            { q: 'Байгалийн ургамлыг ашиглан флоэмийн шүүсний найрлагыг судлахдаа эрдэмтэд яагаад ургамлын бөөс (aphid)-ийн хошууг ашигладаг вэ?', opts: ['Бөөс ксилемээс ус сордог тул', 'Бөөс нарийхан хошуугаараа яг ганц шигшүүрт хоолойг хатгаж дотоод даралтаар гарах шүүсийг гадагшлуулдаг тул', 'Бөөс сахароз ялгаруулдаг тул', 'Бөөс лигнин задалдаг тул'], ans: 1, exp: 'Ургамлын бөөсний хошууг таслахад флоэм дахь өндөр гидростатик даралтын нөлөөгөөр цэвэр флоэмийн шүүс дусал дуслаар гарч ирдэг.' },
+            { q: 'Навчны судал дотор ксилем ба флоэм хэрхэн байрладаг бөгөөд энэ нь ямар ач холбогдолтой вэ?', opts: ['Ксилем дээд талд, флоэм доод талд; мезофилл эсүүдэд ус ойрхон хүргэх, сахарыг хурдан цуглуулах', 'Флоэм дээд талд, ксилем доод талд', 'Зөвхөн ксилем байна', 'Холилдсон байна'], ans: 0, exp: 'Навчны хөндлөн огтлолд ксилем дээш харж баганан эд рүү ус өгч, доор байрлах флоэм сахарыг зөөхөд тохиромжтой.' },
+            { q: 'Ксилем доторх даралтыг флоэмийн даралттай харьцуулахад ямар ялгаатай байдаг вэ?', opts: ['Ксилемд эерэг даралт, флоэмд сөрөг даралт', 'Ксилемд ихэвчлэн сөрөг даралт (таталт), харин флоэмд эерэг гидростатик даралт үйлчилдэг', 'Хоёуланд нь даралт тэг', 'Зөвхөн флоэмд сөрөг даралт байна'], ans: 1, exp: 'Транспирацийн үед ксилемд таталт буюу сөрөг даралт үүсдэг тул лигнинэн зузаарал шаардлагатай. Харин флоэмд осмосоор орсон ус эерэг даралт үүсгэнэ.' },
+            { q: 'Яагаад ксилемийн эсүүдийн дотор агаарын бөмбөлөг (эмболизм) үүсэх нь ургамалд аюултай боловч трахеидууд үүнийг хязгаарлаж чаддаг вэ?', opts: ['Агаарын бөмбөлөг усны баганыг тасалдаг ч трахеидын сүвийн мембран агаарыг хажуугийн хоолой руу нэвтрүүлдэггүй', 'Трахеид агаарыг хүчилтөрөгч болгодог', 'Флоэм агаарыг сордог', 'Лигнин агаарыг уусгадаг'], ans: 0, exp: 'Усны тасралтгүй багана тасарвал когези алдагдана. Гэвч трахеид ба сүвүүд нь бөмбөлгийг ганц эсэд түгжиж ус хажуугийн замаар тойрч урсах боломж олгодог.' },
+            { q: 'Шигшүүрт хоолойн эсэд байх плазматик утаслаг ба каллиоз (callose) бодисын үүрэг юу вэ?', opts: ['Гэмтэл гарсан үед шигшүүрт илтсийн сүвийг бөглөж шим бодис алдагдахаас хамгаалах', 'Усыг дээш татах', 'Лигнин үүсгэх', 'Амсар нээх'], ans: 0, exp: 'Флоэм гэмтэхэд каллиоз үүсэж шигшүүрт илтсийг хурдан битүүмжилснээр ургамал үнэт шим бодисоо алдахаас сэргийлнэ.' },
+            { q: 'Хүчтэй салхитай үед залуу ургамлын иш хугарахгүй уян хатан байх, мөн ус дамжуулах хоёрыг ксилемийн бүтэц хэрхэн хослуулдаг вэ?', opts: ['Ишний захаар байрласан дамжуулах багц ба лигнинтэй ксилемийн ширхэг эсүүд нь тулгуур багана мэт ажиллана', 'Флоэм хатуурдаг', 'Эпидермис төмөртэй байдаг', 'Үндэс ишийг барьдаг'], ans: 0, exp: 'Ишинд дамжуулах багц цагираг хэлбэрээр гадна тал руу байрладаг нь мушгирах ба нугарах механик ачааллыг тэсвэрлэхэд хамгийн оновчтой.' },
+            { q: 'Ургамлын залуу ишний ургаж буй оройн нахиа нь транслокацийн хувьд ямар үүрэг гүйцэтгэдэг вэ?', opts: ['Эх үүсвэр (source)', 'Хэрэглэгч (sink)', 'Зөвхөн ксилемийн эх үүсвэр', 'Идэвхгүй дамжуулагч'], ans: 1, exp: 'Хурдан хуваагдаж ургаж буй нахиа, үр жимс, үндэс нь өөрсдөө хангалттай сахар нийлэгжүүлж чадахгүй тул хэрэглэгч (sink) болж флоэмээс сахар авна.' },
+            { q: 'Ямар учраас глюкоз бус харин сахароз флоэмээр тээвэрлэгдэхэд илүү тохиромжтой вэ?', opts: ['Сахароз нь усанд уусдаггүй тул', 'Сахароз нь глюкозоос 2 дахин их энерги агуулдаг бөгөөд ангижруулагч бус тул замдаа химийн урвалд орохгүй', 'Глюкоз шигшүүрт сүвээр багтахгүй', 'Сахароз амьд эсийг уусгадаг'], ans: 1, exp: 'Дисахарид сахароз нь ангижруулагч шинжгүй тул зөөвөрлөгдөх замдаа бусад бодистой урвалд орж алдагддаггүй, мөн осмосын даралтыг үр ашигтай зохицуулна.' }
+          ]
+        }
+      },
+      {
+        id: '6.3',
+        num: '6.3',
+        page: '75-р хуудас',
+        title: 'Ургамлын транспирац',
+        theory: [
+          {
+            icon: '💨', title: 'Транспирац ба Когези-Таталцлын онол',
+            html: `<p>Ургамлын шингээсэн усны ~98% нь навчны <b>амсар (устьиц)</b>-аар уур хэлбэрээр гадагшилдаг. Үүнийг транспирац гэнэ.</p>
+            <ul>
+              <li><b>Ууршилт ба Таталт:</b> Хөвсгөр мезофиллийн хананаас ус ууршихад эсийн усны потенциал буурч, ксилемээс ус татна (<b>сөрөг даралт</b>).</li>
+              <li><b>Когези:</b> Усны молекулууд устөрөгчийн холбоогоор хоорондоо барьцалдах хүч.</li>
+              <li><b>Адгези:</b> Усны молекул ксилемийн гидрофиль хананд наалдах хүч.</li>
+            </ul>`
+          },
+          {
+            icon: '🍃', title: 'Амсрын нээгдэж, хаагдах механизм',
+            html: `<ul>
+              <li><b>Нээгдэх (Гэрэлтэй үе):</b> Хаагч эс рүү <b>K⁺ ион</b> идэвхтэй зөөвөрлөгдөн орж усны потенциал буурснаар ус осмосоор орно. <b>Тургор даралт</b> өсөж, гадна нимгэн хана сунан дотор зузаан ханыг татсанаар амсар нээгдэнэ.</li>
+              <li><b>Хаагдах (Харанхуй / Ган):</b> Стресс даавар <b>Абсцизын хүчил (ABA)</b> ялгарч K⁺ ба ус хаагч эсээс гадагшилснаар тургор буурч амсар хаагдана.</li>
+            </ul>`
+          },
+          {
+            icon: '🌤️', title: 'Транспирацын хурдад нөлөөлөх хүчин зүйлс',
+            html: `<table class="compare-table">
+              <tr><th>Хүчин зүйл</th><th>Өсөхөд</th><th>Шалтгаан</th></tr>
+              <tr><td>Гэрлийн эрчим ↑</td><td><b>Ихсэнэ</b></td><td>Амсар нээгдэж CO₂ оруулна</td></tr>
+              <tr><td>Температур ↑</td><td><b>Ихсэнэ</b></td><td>Молекулын кинетик энерги өснө</td></tr>
+              <tr><td>Салхины хурд ↑</td><td><b>Ихсэнэ</b></td><td>Чийглэг давхаргыг үлээж зайлуулна</td></tr>
+              <tr><td>Агаарын чийгшил ↑</td><td><b>Буурна</b></td><td>Уурын концентрацийн зөрүү багасна</td></tr>
+            </table>`
+          },
+          {
+            icon: '🧪', title: 'Потометр ба Ксерофит ургамлын дасан зохицол',
+            html: `<ul>
+              <li><b>Потометр:</b> Тайрсан мөчрийн ус шингээх хурдыг нарийн гуурсан дахь агаарын хөөсний шилжилтээр хэмжинэ (нийт усны 1-2% нь фотосинтезэд үлдэнэ).</li>
+              <li><b>Ксерофит (Хуурай орчны ургамал):</b> Зузаан лаван кутикул, хонхорт орших амсар, үслэг (трихом) навч, хумигдсан буюу өргөс болон хувирсан навчтай.</li>
+            </ul>`
+          }
+        ],
+        levels: {
+          easy: [
+            { q: 'Ургамлын газрын дээд эрхтнүүдээр (голчлон навчаар) ус уур хэлбэрээр гадагшлах үзэгдлийг юу гэх вэ?', opts: ['Фотосинтез', 'Транспирац', 'Транслокац', 'Симпласт'], ans: 1, exp: 'Ургамал үндсээрээ авсан усны дийлэнхийг навчны амсраар ууршуулан гадагшлуулдгийг транспирац гэнэ.' },
+            { q: 'Навчнаас усны уур гадагшлах гол сүвийг юу гэж нэрлэдэг вэ?', opts: ['Шигшүүрт илтэс', 'Амсар (устьиц)', 'Үндэсний үсэнцэр', 'Плазмодесм'], ans: 1, exp: 'Навчны эпидермисд байрлах амсар (устьиц) нь хийн солилцоо болон усны ууршилтыг зохицуулна.' },
+            { q: 'Навчны амсрыг нээх, хаах үйл ажиллагааг ямар хос эсүүд зохицуулдаг вэ?', opts: ['Хаагч эсүүд', 'Дагавар эсүүд', 'Баганан эсүүд', 'Хөвсгөр эсүүд'], ans: 0, exp: 'Шош хэлбэрийн хос хаагч эсүүд ус шингээх буюу алдсанаар тургор даралт нь өөрчлөгдөж амсрыг нээж хаана.' },
+            { q: 'Усны молекулууд устөрөгчийн холбоогоор хоорондоо таталцан барьцалдах шинжийг юу гэдэг вэ?', opts: ['Адгези', 'Когези', 'Осмос', 'Капилляр'], ans: 1, exp: 'Ижил төрлийн (ус-ус) молекулуудын хоорондох таталцлыг когези гэнэ.' },
+            { q: 'Усны молекул ксилемийн эсийн ханатай наалдаж таталцах хүчийг юу гэдэг вэ?', opts: ['Когези', 'Адгези', 'Диффуз', 'Тургор'], ans: 1, exp: 'Усны молекул ба ксилемийн гидрофиль ханын хоорондох наалдах хүчийг адгези гэнэ.' },
+            { q: 'Хуурай газрын ургамлын навчны аль гадаргууд амсар илүү олон байрладаг вэ?', opts: ['Дээд гадаргууд', 'Доод гадаргууд', 'Ишний гол хэсэгт', 'Үндсэнд'], ans: 1, exp: 'Нарны шууд тусгалаас болж хэт их ус алдахаас хамгаалан навчны доод эпидермисд амсар олноор байрлана.' },
+            { q: 'Агаарын температур нэмэгдэхэд транспирацын хурд яах вэ?', opts: ['Ихэснэ', 'Багасна', 'Зогсоно', 'Тэг болно'], ans: 0, exp: 'Дулаан ихсэхэд усны молекулуудын кинетик энерги нэмэгдэж ууршилт, диффуз хурдасна.' },
+            { q: 'Транспирацын хурдыг хэмждэг лабораторийн багажийг юу гэдэг вэ?', opts: ['Барометр', 'Потометр', 'Термометр', 'Спирометр'], ans: 1, exp: 'Потометр нь тайрсан мөчир ус шингээж буй хурдыг агаарын хөөсний шилжилтээр хэмжин транспирацыг тодорхойлдог.' },
+            { q: 'Агаарын харьцангуй чийгшил маш өндөр (манан, бороотой) үед транспирац яах вэ?', opts: ['Ихэснэ', 'Буурна', 'Хурд нь 2 дахин өснө', 'Өөрчлөгдөхгүй'], ans: 1, exp: 'Гадна агаар усны уураар ханасан үед навчны доторх ба гаднах уурын концентрацийн зөрүү багасаж ууршилт буурна.' },
+            { q: 'Ургамлын биед транспирацын гүйцэтгэдэг ашигтай үүргийн нэг аль нь вэ?', opts: ['Навчийг хэт халалтаас сэргийлж хөргөх', 'Навчийг хатаах', 'Хлорофиллийг задлах', 'Эсийг үхүүлэх'], ans: 0, exp: 'Ус ууршихдаа дулаан шингээдэг тул нарны гэрэлд навч түлэгдэхээс хамгаалж, мөн үндэснээс ус эрдэс дээш татдаг.' }
+          ],
+          medium: [
+            { q: 'Салхины хурд нэмэгдэхэд транспирац яагаад хурдасдаг вэ?', opts: ['Салхи амсрыг хүчээр хаадаг тул', 'Навчны гадаргууд тогтсон чийглэг агаарын давхаргыг үлээж зайлуулан диффузийн градиентыг нэмэгдүүлдэг тул', 'Салхи ксилемийг шахдаг тул', 'Салхи температур бууруулдаг тул'], ans: 1, exp: 'Навчны гадна талд тогтдог чийглэг бүрхүүлийг салхи хийсгэснээр усны уурын зөрүү ихсэж диффуз хурдасна.' },
+            { q: 'Өдрийн цагт гэрлийн нөлөөгөөр амсар хэрхэн нээгддэг вэ?', opts: ['Хаагч эс рүү К+ ион идэвхтэй орж, ус осмосоор орсноор тургор даралт өсөж эсүүд нумарч амсар нээгдэнэ', 'Хаагч эсээс ус гарч суларна', 'Эпидермис хагарна', 'Хлоропласт устана'], ans: 0, exp: 'К+ ионы оролтоор хаагч эсийн усны потенциал буурч ус шингээж хөөнө. Зузаан дотор хана нь татагдаж амсар нээгдэнэ.' },
+            { q: 'Когези-таталцлын онолоор ус 100 метр өндөр модны орой руу хэрхэн тасралтгүй хүрдэг вэ?', opts: ['Навчнаас ус ууршиж үүсгэсэн татах хүч нь когези ба адгезийн ачаар тасралтгүй усны баганыг дээш татдаг', 'Модны зүрх шахдаг', 'Флоэм усыг дээш түлхдэг', 'Үндэсний даралт дангаараа 100 м шахдаг'], ans: 0, exp: 'Навчны ууршилт сөрөг даралт (таталт) үүсгэж, когези (ус-ус) ба адгези (ус-хана) хүчээр усны багана тасралтгүй өгсөнө.' },
+            { q: 'Потометр багажаар туршилт хийхдээ ургамлын мөчрийг яагаад усан дотор ташуу огтолж суулгадаг вэ?', opts: ['Навчийг норгохын тулд', 'Ксилем дотор агаарын бөмбөлөг орж усны баганыг таслахаас сэргийлэхийн тулд', 'Флоэмийг ажиллуулахын тулд', 'Ургамлыг ургуулахын тулд'], ans: 1, exp: 'Агаарт огтолбол ксилемийн сөрөг даралтаас болж агаар сорогдон орж усны баганыг тасалдаг тул усан доор огтолно.' },
+            { q: 'Хуурай, халуун цөлийн ксерофит ургамлын усны алдагдлыг багасгах дасан зохицлыг сонгоно уу.', opts: ['Нимгэн кутикул, том хавтгай навч', 'Зузаан лаван кутикул, хонхорт байрласан амсар, хумигдсан эсвэл өргөс болсон навч', 'Дээд гадаргуудаа олон амсартай', 'Үндэсгүй бүтэц'], ans: 1, exp: 'Хонхорт байрласан амсар нь чийглэг агаарыг тогтоож салхинаас хамгаалдаг бол зузаан кутикул гадаргуугийн ууршилтыг хаадаг.' },
+            { q: 'Ургамлын шингээж буй усны хэд орчим хувь нь транспирацаар алдагдаж, хэдэн хувь нь фотосинтез ба өсөлтөд үлддэг вэ?', opts: ['95-99% транспирацаар алдагдана, 1-5% үлдэнэ', '50% алдагдана, 50% үлдэнэ', 'Зөвхөн 10% алдагдана', '100% үлдэнэ'], ans: 0, exp: 'Ургамлын шингээсэн усны 98 орчим хувь нь транспирацаар ууршиж, ердөө 1-2% нь бодисын солилцоо ба эсийн өсөлтөд зарцуулагддаг.' },
+            { q: 'Хөрсний ус хэт их дутагдахад навч яагаад унжиж ганддаг вэ?', opts: ['Эсүүдийн тургор даралт буурдаг тул', 'Ксилем уусдаг тул', 'Амсар илүү томордог тул', 'Хлорофилл нэмэгддэг тул'], ans: 0, exp: 'Усны алдагдал шингээлтээс давбал эсийн вакуоль агшиж тургор даралт буурснаар өвслөг эдүүд зөөлөрч унжина.' },
+            { q: 'Навчны дотор эс хоорондын зайнаас ус ууршиж амсраар гадагшлах процесс ямар физик үзэгдэлд тулгуурладаг вэ?', opts: ['Диффуз', 'Идэвхтэй зөөвөрлөлт', 'Эндоцитоз', 'Гуттаци'], ans: 0, exp: 'Мезофиллийн хананаас ууршсан усны уур амсраар дамжин концентраци ихээс бага руу диффузийн замаар гадагшилдаг.' },
+            { q: 'Амсар хаагдахад нөлөөлдөг ургамлын даавар (стресс гормон) аль нь вэ?', opts: ['Абсцизын хүчил (ABA)', 'Инсулин', 'Тестостерон', 'Гемоглобин'], ans: 0, exp: 'Хуурайших үед үндэс болон навчинд абсцизын хүчил ялгарч хаагч эсээс К+ ионыг гаргаснаар амсрыг хаадаг.' },
+            { q: 'Транспирацын урсгал ба усны потенциалын градиентийн уялдаа ямар байх вэ?', opts: ['Хөрс хамгийн бага, агаар хамгийн их усны потенциалтай', 'Хөрс -> үндэс -> иш -> навч -> агаар чиглэлд усны потенциал буурсаар байдаг', 'Бүх хэсэгт усны потенциал тэг байна', 'Агаар хамгийн эерэг потенциалтай'], ans: 1, exp: 'Ус үргэлж өндөр усны потенциалаас бага (илүү сөрөг) усны потенциал руу урсдаг тул агаарын потенциал хамгийн бага байна.' }
+          ],
+          hard: [
+            { q: 'Потометрээр хэмжсэн ус шингээх хурд нь яг жинхэнэ транспирацын хурдаас яагаад бага зэрэг ялгаатай (илүү) байж болох вэ?', opts: ['Потометр зөвхөн флоэмийг хэмждэг тул', 'Ургамал шингээсэн усныхаа багахан хэсгийг фотосинтез ба эсийн тургор хадгалахад зарцуулдаг тул', 'Агаарын бөмбөлөг ус үүсгэдэг тул', 'Ксилем бүх усыг буцаадаг тул'], ans: 1, exp: 'Потометр нь нийт шингээсэн усыг хэмждэг ба түүний ~1-2% нь фотосинтез, өсөлтөд ашиглагдаж ууршихгүй үлддэг.' },
+            { q: 'Үд дунд нар хамгийн халуун байх үед модны их биеийн диаметр шөнийнхөөс бага зэрэг нарийсдаг нь юугаар тайлбарлагдах вэ?', opts: ['Үд дунд ксилем дэх транспирацын таталт (сөрөг даралт) дээд цэгтээ хүрч гуурсын ханыг дотогш татдаг', 'Шөнө ус хөлдөж тэлдэг', 'Өдөр лигнин хайлдаг', 'Флоэм үд дунд алга болдог'], ans: 0, exp: 'Өндөр транспирацын үед ксилем дотор хүчтэй сөрөг даралт (таталт) үүссэнээр биеийн диаметр микрометрээр хэмжигдэхүйц агшдаг нь когези-таталцлын баталгаа юм.' },
+            { q: 'Хос талт ургамлын навчны дээд ба доод гадаргууд вазелин түрхэх туршилтаар аль тохиолдолд жингийн алдагдал хамгийн бага байх вэ?', opts: ['Зөвхөн дээд гадаргууд түрхсэн', 'Зөвхөн доод гадаргууд түрхсэн', 'Хоёр гадаргуу хоёуланд нь түрхсэн', 'Түрхээгүй хяналтын навч'], ans: 2, exp: 'Хоёр талд нь түрхэхэд амсрын болон кутикулын ууршилт бүхэлдээ хаагдана (хоёрдугаарт зөвхөн доод талд түрхсэн нь бага алдана).' },
+            { q: 'Потометрийн нарийн гуурсын дотоод радиус r = 0.5 мм ба агаарын бөмбөлөг 5 минутад 20 мм шилжсэн бол ус шингээх хурд (мм³/мин) хэд вэ? (π ≈ 3.14)', opts: ['3.14 мм³/мин', '6.28 мм³/мин', '15.7 мм³/мин', '0.785 мм³/мин'], ans: 0, exp: 'Эзэлхүүн V = π × r² × h = 3.14 × (0.5)² × 20 = 15.7 мм³. Хурд = 15.7 / 5 = 3.14 мм³/мин.' },
+            { q: 'Нүүрсхүчлийн хий (СО2)-н концентраци навчны дотор огцом буурахад амсар ямар хариу үйлдэл үзүүлэх ба энэ нь фотосинтезтэй хэрхэн холбогдох вэ?', opts: ['Амсар хаагдана', 'Амсар нээгдэнэ — фотосинтезэд илүү их СО2 оруулах зорилгоор', 'Хаагч эс үхнэ', 'Усны ууршилт зогсоно'], ans: 1, exp: 'Навчны дотор СО2 багасах нь фотосинтез эрчимжиж байгаа дохио тул СО2 татаж оруулахын тулд амсар нээгддэг.' },
+            { q: 'Хаагч эсийн эсийн ханын бүтэц яагаад жигд бус (амсар талын хана зузаан, гадна талын хана нимгэн) байдаг вэ?', opts: ['Ус ороход гадна нимгэн хана илүү сунаж, зузаан дотор ханыг гадагш татан муруйлгаж амсрыг нээхийн тулд', 'Гэрэл нэвтрүүлэхгүйн тулд', 'Хлоропласт гадагш гаргахгүйн тулд', 'Салхинд урагдахгүйн тулд'], ans: 0, exp: 'Тэгш бус зузаантай хана ба цацраг хэлбэрийн целлюлоз бичил ширхэгүүд нь тургор өсөхөд эсийг тэлэлгүй харин муруйлгаж завсар нээдэг.' },
+            { q: 'Ямар орчны нөхцөл хослоход ургамлын транспирацын хурд ХАМГИЙН ӨНДӨР байх вэ?', opts: ['Хүйтэн, харанхуй, чийглэг, салхигүй', 'Дулаан, тод гэрэлтэй, хуурай, салхитай', 'Дулаан, чийглэг, харанхуй, салхигүй', 'Хүйтэн, тод гэрэлтэй, бороотой'], ans: 1, exp: 'Гэрэл амсрыг нээнэ; дулаан ууршилтыг ихэсгэнэ; хуурай агаар ба салхи уурын концентрацийн градиентыг дээд зэрэгт байлгана.' },
+            { q: 'Цэвэр усны саванд бус харин давсны өтгөн уусмалд хийсэн тайрсан мөчрийн транспирац ба тургор хэрхэн өөрчлөгдөх вэ?', opts: ['Ус илүү хурдан шингэнэ', 'Уусмалын усны потенциал маш сөрөг тул ургамал ус авч чадахгүй гандаж, амсар хаагдан транспирац унана', 'Амсар илүү томорно', 'Давс навчийг томруулна'], ans: 1, exp: 'Гадна орчны усны потенциал эсийнхээс бага болоход ус орж чадахгүй (эсрэгээрээ гарч) ургамал осмосын стресст орж гандана.' },
+            { q: 'Усны ууршилтын дулаан ба ургамлын амьдралын хооронд ямар физиологийн холбоо байдаг вэ?', opts: ['Усны ууршилтын хувийн дулаан өндөр тул бага зэрэг ус ууршихад л навчнаас их хэмжээний дулаан авч хөргөнө', 'Ууршилт навчийг халаана', 'Ус ууршихад ГФА үүснэ', 'Дулаан ямар ч нөлөөгүй'], ans: 0, exp: 'Усны молекулуудын устөрөгчийн холбоог таслахад их дулаан зарцуулагддаг нь навчны ферментүүдийг хэт халалт денатурациас сэргийлнэ.' },
+            { q: 'Навчны гадаргууд байрлах жижиг үслэг ургацаг (трихом) нь транспирацад ямар нөлөө үзүүлдэг вэ?', opts: ['Чийглэг агаарыг гадаргууд барьж салхинаас хамгаалан транспирацыг бууруулдаг', 'Амсрыг сүйтгэдэг', 'Усыг шууд сордог', 'Ксилемийг гадагш гаргадаг'], ans: 0, exp: 'Навчны үсэнцэр нь гадаргуу орчмын агаарын хөдөлгөөнийг сааруулж, усны уур гадагшлах градиентыг багасгана.' }
+          ]
+        }
+      },
+      {
+        id: '6.4',
+        num: '6.4',
+        page: '79-р хуудас',
+        title: 'Ургамлын ус шингээлт',
+        theory: [
+          {
+            icon: '🌱', title: 'Үндэсний үсэнцэр ба Эрдэс шингээлт',
+            html: `<ul>
+              <li><b>Үндэсний үсэнцэр эс:</b> Нарийн урт сэртэн нь ус шингээх <b>гадаргуугийн талбайг</b> асар их нэмэгдүүлнэ. Нимгэн ханатай, том вакуольтай, гэрэлгүй тул хлоропластгүй.</li>
+              <li><b>Эрдэс шингээлт:</b> Хөрсөнд эрдсийн концентраци бага тул K⁺, NO₃⁻ зэрэг ионыг <b>идэвхтэй зөөвөрлөлтөөр (ГФА)</b> шингээнэ.</li>
+              <li><b>Осмосын таталт:</b> Эрдэс орсноор эсийн шүүсний концентраци ихэсч, усны потенциал (Ψ) бууран хөрснөөс ус <b>осмосоор</b> орно.</li>
+            </ul>`
+          },
+          {
+            icon: '📐', title: 'Усны потенциал (Ψ — Water Potential)',
+            html: `<div class="formula-box">Ψ = Ψs (уусагчийн потенциал) + Ψp (даралтын потенциал)<br>Цэвэр усны Ψ = <b>0 кПа</b>. Ус үргэлж <b>Ψ ихээс → Ψ бага (илүү сөрөг)</b> рүү урсана!</div>
+            <p>Жишээ нь: Хөрс (-50 кПа) → Үсэнцэр (-250 кПа) → Холтос (-400 кПа) → Ксилем (-800 кПа). Плазмолизд орсон эсийн тургор даралт <b>Ψp = 0</b> байна.</p>`
+          },
+          {
+            icon: '🛤️', title: 'Ус үндсээр ксилем рүү дамжих 3 зам',
+            html: `<ul>
+              <li><b>1. Апопластын зам:</b> Амьд бус эсийн хана болон эс хоорондын зайгаар урсах <b>хамгийн хурдан</b> зам.</li>
+              <li><b>2. Симпластын зам:</b> Эсийн цитоплазм болон <b>плазмодесм</b> сувгаар дамжих зам.</li>
+              <li><b>3. Вакуолын зам:</b> Тонопласт мембраныг нэвтлэн вакуол дамжих <b>хамгийн удаан</b> зам.</li>
+            </ul>`
+          },
+          {
+            icon: '🚧', title: 'Эндодерм ба Каспарын зурвас',
+            html: `<ul>
+              <li><b>Каспарын зурвас:</b> Эндодермийн эсийн хананд орших ус үл нэвтрүүлэх лаван бодис <b>суберинээс</b> тогтсон тууз.</li>
+              <li><b>Шүүлтүүрийн үүрэг:</b> <b>Апопластын замыг бүрэн хааж</b>, ус ба ионыг заавал эсийн мембран (симпласт) нэвтэрч шүүгдэхийг шаардана (хортой бодис, хүнд металл хаагдана).</li>
+              <li><b>Үндэсний даралт ба Гуттаци:</b> Эндодерм ионыг ксилем рүү идэвхтэй шахсанаар эерэг үндэсний даралт үүсэж шөнийн чийглэг үед навчны ирмэгээр дусал гарна.</li>
+            </ul>`
+          }
+        ],
+        levels: {
+          easy: [
+            { q: 'Хөрснөөс ус болон эрдэс бодисыг шингээх үндсэн үүрэгтэй үндэсний тусгай эс аль нь вэ?', opts: ['Үндэсний үсэнцэр эс', 'Хаагч эс', 'Дагавар эс', 'Баганан эс'], ans: 0, exp: 'Үндэсний эпидермисийн үсэнцэр эсүүд нарийн урт сэртэнтэй тул ус шингээх гадаргууг асар их нэмэгдүүлдэг.' },
+            { q: 'Ус хөрснөөс үндэсний үсэнцэр эс рүү ямар замаар ордог вэ?', opts: ['Осмосоор', 'Идэвхтэй зөөвөрлөлтөөр', 'Фагоцитозоор', 'Экзоцитозоор'], ans: 0, exp: 'Усны молекул үргэлж өндөр усны потенциалтай хөрснөөс бага усны потенциалтай үсэнцэр эс рүү осмосоор шилжинэ.' },
+            { q: 'Эрдэс ионууд (нитрат, кали г.м) хөрснөөс үндэсний эс рүү голчлон ямар замаар шингэдэг вэ?', opts: ['Идэвхтэй зөөвөрлөлтөөр (ГФА зарцуулна)', 'Зөвхөн осмосоор', 'Ууршилтаар', 'Транспирацаар'], ans: 0, exp: 'Хөрсөнд эрдэс ионы концентраци үндэсний доторхоос бага байдаг тул ургамал ГФА ашиглан идэвхтэй зөөвөрлөлтөөр шингээнэ.' },
+            { q: 'Ус үндэсний эсүүдийн амьд бус эсийн хана болон эс хоорондын зайгаар дамжих замыг юу гэдэг вэ?', opts: ['Симпластын зам', 'Апопластын зам', 'Вакуолын зам', 'Флоэмийн зам'], ans: 1, exp: 'Целлюлоз эсийн ханаар мембран нэвтрэхгүйгээр дамжих хурдан замыг апопластын зам гэнэ.' },
+            { q: 'Ус эсүүдийн цитоплазмаар болон плазмодесм сувгаар дамжин шилжих замыг юу гэдэг вэ?', opts: ['Апопластын зам', 'Симпластын зам', 'Каспарын зам', 'Кутикулын зам'], ans: 1, exp: 'Эсийн амьд хэсэг болох цитоплазм болон плазмодесмээр дамжих замыг симпластын зам гэнэ.' },
+            { q: 'Үндэсний үсэнцэр эсэд яагаад хлоропласт байдаггүй вэ?', opts: ['Хөрсөн доор гэрэл тусдаггүй тул фотосинтез хийх шаардлагагүй', 'Ус уусгадаг тул', 'Хэт том тул', 'Лигнинтэй тул'], ans: 0, exp: 'Үндэс нь хөрсөнд харанхуй орчинд байдаг тул хлоропластгүй байдаг.' },
+            { q: 'Ус үндэсний холтосноос төвийн ксилем рүү орохын өмнө ямар давхаргыг дайран өнгөрдөг вэ?', opts: ['Эндодерм', 'Эпидермис', 'Кутикул', 'Навч'], ans: 0, exp: 'Холтосны дотор талд ксилемийг хүрээлсэн ганц эгнээ эсээс тогтсон эндодермийн давхарга оршино.' },
+            { q: 'Эндодермийн эсийн хананд байдаг ус үл нэвтрүүлэх туузыг юу гэж нэрлэдэг вэ?', opts: ['Шигшүүрт илтэс', 'Каспарын зурвас', 'Амсар', 'Миелин бүрхүүл'], ans: 1, exp: 'Эндодермийн эсийн хананд суберин бодисоор бүрхэгдсэн Каспарын зурвас байдаг.' },
+            { q: 'Цэвэр усны потенциалын (Ψ) утга стандарт даралтад хэд байдаг вэ?', opts: ['0 (тэг)', '+100', '-100', '1'], ans: 0, exp: 'Цэвэр усны потенциал хамгийн их буюу 0 байх ба уусагч бодис нэмэхэд сөрөг утгатай болдог.' },
+            { q: 'Үндэсний үсэнцэр эсийн бүтцийн аль шинж нь ус шингээхэд зохицсон бэ?', opts: ['Зузаан лигнин хана', 'Нимгэн эсийн хана, том вакуоль, урт сэртэн', 'Маш жижиг гадаргуу', 'Хлорофилл ихтэй'], ans: 1, exp: 'Нимгэн хана нь богино зайд нэвтрүүлэх, том вакуоль нь эсийн шүүс хадгалах, урт сэртэн нь гадаргууг тэлэх үүрэгтэй.' }
+          ],
+          medium: [
+            { q: 'Үндэсний эндодерм дэх Каспарын зурвас ямар үүрэг гүйцэтгэдэг вэ?', opts: ['Апопластын замыг хааж, ус ба эрдэс ионыг эсийн мембран (симпласт) нэвтрэхийг шаардан шүүлтүүр болдог', 'Симпластын замыг устгадаг', 'Фотосинтез явуулдаг', 'Флоэмийг тэжээдэг'], ans: 0, exp: 'Суберин нь ус нэвтрүүлдэггүй тул эсийн ханаар орж ирсэн усыг эсийн мембранаар дамжиж хяналттай ороход хүргэдэг.' },
+            { q: 'Эрдэс ионыг идэвхтэй шингээх нь ус шингээхэд хэрхэн шууд тусалдаг вэ?', opts: ['Үсэнцэр эсийн дотор ууссан бодисын концентрацийг өсгөж усны потенциалыг бууруулснаар ус осмосоор орж ирэх нөхцөлийг бүрдүүлнэ', 'Усыг ГФА-аар татна', 'Ханыг уусгана', 'Ксилемийг хаана'], ans: 0, exp: 'Эрдэс шингээхэд эсийн усны потенциал илүү сөрөг болж, хөрснөөс ус осмосоор урсах градиентийг бий болгоно.' },
+            { q: 'Яагаад апопластын замаар ус дамжих нь симпластын замаас хамаагүй хурдан байдаг вэ?', opts: ['Эсийн хана сүврхэг эслэгээс тогтдог тул мембран болон цитоплазмын эсэргүүцэлгүй урсдаг', 'Апопласт ГФА хэрэглэдэг тул', 'Симпласт хаагдмал байдаг тул', 'Плазмодесм ус нэвтрүүлдэггүй тул'], ans: 0, exp: 'Целлюлозын ширхэгүүдийн хооронд их зай байдаг тул ус мембранаар гарах шаардлагагүй чөлөөтэй шилжинэ.' },
+            { q: 'Каспарын зурвас ямар ус үл нэвтрүүлэх бодисоос тогтдог вэ?', opts: ['Суберин', 'Глюкоз', 'Пектин', 'Хлорофилл'], ans: 0, exp: 'Лаван шинж чанартай суберин бодис нь ус болон ууссан бодисыг эсийн ханаар гарахыг хориглодог.' },
+            { q: 'Ургамлын үндэсний эсүүдэд хүчилтөрөгч дутагдвал (жишээ нь хөрс усанд автаж агааргүй болбол) ус шингээлт яагаад буурдаг вэ?', opts: ['Эсийн амьсгал саатаж ГФА дутагдсанаар эрдэс ионы идэвхтэй шингээлт зогсож осмосын градиент алдагдана', 'Хөрсөнд ус байхгүй болно', 'Үндэс хлоропласттай болно', 'Амсар томорно'], ans: 0, exp: 'Үндэсний эсүүд аэроб амьсгалаар ГФА үүсгэж эрдэс ион шингээдэг. Хүчилтөрөгчгүй үед эрдэс шингээлт зогсоно.' },
+            { q: 'Навчны ирмэгээр өглөө эрт шүүдэр мэт жижиг усны дусал ялгарах (гуттаци) үзэгдэл ямар хүчний нөлөөгөөр үүсдэг вэ?', opts: ['Үндэсний даралт (root pressure)', 'Салхины хурд', 'Флоэмийн таталт', 'Фотосинтезийн дулаан'], ans: 0, exp: 'Шөнө транспирац бага үед үндэсний ксилем рүү эрдэс идэвхтэй шахагдаж ус орсноор эерэг үндэсний даралт үүсэж навчны үзүүрээр дусал гардаг.' },
+            { q: 'Дараах хоёр эсийн аль руу ус шилжих вэ: А эсийн усны потенциал Ψ = -400 кПа, Б эсийн усны потенциал Ψ = -250 кПа?', opts: ['Б эсээс А эс рүү', 'А эсээс Б эс рүү', 'Шилжихгүй', 'Тэнцүү тархана'], ans: 0, exp: 'Ус их утгаас бага утга руу шилжинэ. -250 нь -400-аас их тул Б-ээс А руу шилжинэ.' },
+            { q: 'Ургамлын үндсэнд амьдардаг симбиотик микориз мөөгөнцөр ус ба эрдэс шингээлтэд ямар үүрэгтэй вэ?', opts: ['Нарийн гиф утаслагаараа үндэсний шингээх гадаргууг асар ихээр өсгөж, ялангуяа фосфор шингээлтийг нэмэгдүүлнэ', 'Үндсийг идэж устгана', 'Апопластыг хаана', 'Каспарын зурвасыг задална'], ans: 0, exp: 'Микориз нь ургамалд ус, фосфат авч өгч, хариуд нь флоэмээс нүүрс ус авдаг харилцан ашигтай хам амьдрал юм.' },
+            { q: 'Хэрэв ургамалд хэт их химийн бордоо хийвэл ургамал гандаж үхэж болзошгүй. Үүний шалтгаан юу вэ?', opts: ['Хөрсний уусмалын концентраци ихсэж усны потенциал үндэснийхээс бага болсноор ус үндэснээс буцаж хөрс рүү гардаг', 'Бордоо навчийг иднэ', 'Амсар хаагдахгүй', 'Ксилем сахарозоор дүүрнэ'], ans: 0, exp: 'Хөрс хэт шорвог буюу концентраци өндөр болоход ус үндэс рүү орох бус эсрэгээрээ плазмолиз явагдаж ургамал хатна.' },
+            { q: 'Үндэсний холтосны давхаргаар ус хөндлөн шилжихэд эсээс эсэд ямар эрэмбээр усны потенциал өөрчлөгдөх вэ?', opts: ['Үсэнцэрээс ксилем рүү ойртох тусам усны потенциал буурсаар байна', 'Үсэнцэрээс ксилем рүү өснө', 'Ижил байна', 'Ксилемд тэг байна'], ans: 0, exp: 'Ус аяндаа ксилем рүү орохын тулд үсэнцэр -> холтос -> эндодерм -> ксилем чиглэлд усны потенциалын буурах градиент тогтсон байдаг.' }
+          ],
+          hard: [
+            { q: 'Эндодермийн эсүүд Каспарын зурваснаас гадна ксилем рүү эрдэс ионыг идэвхтэй зөөвөрлөдөг. Энэ нь ксилемийн усны потенциалд хэрхэн нөлөөлөх вэ?', opts: ['Ксилемийн эрдсийн концентрацийг нэмэгдүүлж усны потенциалыг бууруулснаар ус осмосоор ксилем рүү орох болон үндэсний даралт үүсэхэд хүргэнэ', 'Ксилемийн усны потенциалыг 0 болгоно', 'Усыг апопласт руу түлхэнэ', 'Транспирацыг зогсооно'], ans: 0, exp: 'Эндодермийн эсүүд ионыг ксилем рүү идэвхтэй шахаж, харин Каспарын зурвас ионыг апопластаар буцаж гоожихоос хамгаалснаар үндэсний даралт бий болно.' },
+            { q: 'Ямар учраас үндэсний үсэнцэр эсүүд ургамал шилжүүлэн суулгах үед амархан гэмтдэг ба энэ нь ямар үр дагавартай вэ?', opts: ['Маш эмзэг, нэг эсийн ургацаг тул тасарч, шингээх гадаргуу огцом багасан ургамал түр гандана', 'Лигнинтэй тул хугардаг', 'Каспарын зурвас устана', 'Флоэм тасарна'], ans: 0, exp: 'Үсэнцэр эсүүд эсийн хана нь нимгэн нарийн тул хөрс хуулахад тасардаг. Шинэ үсэнцэр ургах хүртэл ургамал гандах аюултай.' },
+            { q: 'Плазмолизд орсон ургамлын эсийн тургор даралт (даралтын потенциал Ψp) хэдтэй тэнцүү байдаг вэ?', opts: ['0 кПа (тэг)', 'Маш өндөр эерэг утгатай', 'Усны потенциалтай тэнцүү биш, харин уусагчийн потенциал тэг', '+500 кПа'], ans: 0, exp: 'Эс плазмолизд ороход плазмын мембран эсийн хананаас хөндийрч хананд үзүүлэх даралт буюу тургор даралт 0 (Ψp = 0) болдог.' },
+            { q: 'Усны потенциалын томьёо Ψ = Ψs + Ψp дээр хэрэв эсийн уусагчийн потенциал Ψs = -600 кПа, даралтын потенциал Ψp = +200 кПа бол эсийн нийт усны потенциал Ψ хэд вэ?', opts: ['-400 кПа', '-800 кПа', '+400 кПа', '+800 кПа'], ans: 0, exp: 'Ψ = Ψs + Ψp = -600 + 200 = -400 кПа. Хэрэв үүнийг -500 кПа уусмалд хийвэл ус гадагшилна.' },
+            { q: 'Апопластын замаар орж ирсэн кадми зэрэг хүнд металлын хортой ион яагаад ургамлын навчинд шууд хүрч чаддаггүй вэ?', opts: ['Эндодермийн Каспарын зурвас апопластыг хаадаг тул ион нь сонгон нэвтрүүлдэг плазмын мембранаар шүүгдэх шаардлагатай болдог', 'Үсэнцэр эс металлыг ууршуулдаг', 'Ксилем металл оруулдаггүй', 'Флоэм саармагжуулдаг'], ans: 0, exp: 'Каспарын зурвасын хамгаалалтын ач холбогдол нь апопластын хяналтгүй урсгалыг зогсоож, зөвхөн мембраны зөөгч уургийн зөвшөөрсөн ионыг нэвтрүүлэхэд оршино.' },
+            { q: 'Агааргүй орчинд үндсийг байлгахад эрдсийн шингээлт буураад зогсохгүй зарим хуримтлагдсан ионууд буцаж хөрс рүү алдагддаггүй нь юутай холбоотой вэ?', opts: ['Эсийн мембраны сонгон нэвтрүүлэх чанар болон Каспарын зурвасын битүүмжлэл', 'Ксилемийн лигнин', 'Вакуолын даралт тэг байгаатай', 'Навчны кутикул'], ans: 0, exp: 'Мембраны фосфолипид давхарга ионыг амархан буцааж гаргадаггүй ба Каспарын зурвас ксилемээс эс хоорондын зайн урсгалыг хаадаг.' },
+            { q: 'Вакуолын зам нь симпластын замаас юугаараа ялгаатай вэ?', opts: ['Вакуолын замд ус зөвхөн цитоплазмаар бус вакуолын мембран (тонопласт)-ыг нэвтлэн дараагийн эсийн вакуол руу ордог', 'Вакуолын зам зөвхөн үхсэн эсээр явна', 'Вакуолын зам амсраар гарна', 'Ялгаа байхгүй'], ans: 0, exp: 'Вакуолын зам нь хамгийн их мембран (плазмын мембран ба тонопласт) нэвтэлдэг тул эсэргүүцэл их, хамгийн удаан зам юм.' },
+            { q: 'Хоёр ургамлын үндсийн ксилемд: А ургамлын үндэс амьсгал саатуулагч бодист өртсөн, Б ургамал хэвийн. Шөнийн чийглэг орчинд аль ургамалд гуттаци ажиглагдах вэ?', opts: ['Зөвхөн Б ургамалд (идэвхтэй ион зөөвөрлөлтөөр үндэсний даралт үүсдэг тул)', 'Зөвхөн А ургамалд', 'Хоёуланд нь', 'Аль алинд нь үгүй'], ans: 0, exp: 'Үндэсний даралт үүсэхэд ГФА ашиглан ксилем рүү эрдэс шахах идэвхтэй үйл явц шаардлагатай тул амьсгал саатсан А ургамалд гуттаци явагдахгүй.' },
+            { q: 'Үндэсний залуу хэсгээс дээш хөгширсөн хэсэгт ус шингээлт яагаад эрс багасдаг вэ?', opts: ['Эпидермис ба эндодермийн эсийн хана суберин болон лигнинээр зузаарч ус нэвтрүүлэх чадвар алдагддаг', 'Ксилем алга болдог', 'Флоэм үндсийг хаадаг', 'Хөрс хатдаг'], ans: 0, exp: 'Ус шингээлт үндэсний зөвхөн залуу үсэнцрийн бүсэд эрчимтэй явагддаг бол хөгширсөн бүсийн эсүүд суберинжиж хамгаалах үүрэгтэй болдог.' },
+            { q: 'Ургамлын үндэсний эс рүү нитрат (NO3-) ион ороход эсийн амьсгал (хүчилтөрөгчийн хэрэглээ) нэмэгддэгийг хэрхэн тайлбарлах вэ?', opts: ['Нитрат ионыг концентрацийн градиентын эсрэг шингээхэд ГФА шаардагддаг тул митохондрийн аэроб амьсгал идэвхждэг', 'Нитрат хүчилтөрөгч задалдаг', 'Нитрат амсар нээдэг', 'Осмос ГФА хэрэглэдэг'], ans: 0, exp: 'Идэвхтэй зөөвөрлөлт нь ГФА шаарддаг тул ион шингээх үед ГФА нөхөн нийлэгжүүлэхийн тулд эсийн амьсгал ба хүчилтөрөгчийн зарцуулалт өсдөг.' }
+          ]
+        }
+      }
+    ];
+
+    const HOTSPOTS = {
+      '6.1': [
+        { id: 'bilayer', tag: 'Мембраны бүтэц', title: 'Фосфолипидийн хос давхарга', desc: 'Усанд дуртай (гидрофиль) толгой гадна/дотор талдаа, усанд дургүй (гидрофоб) өөхний хүчлийн сүүл дотор талдаа байрлана. Жижиг туйлт бус молекул (O₂, CO₂) шууд нэвтэрнэ.' },
+        { id: 'channel', tag: 'Идэвхгүй зөөвөрлөлт', title: 'Сувгийн ба Зөөгч уураг', desc: 'Хөнгөвчилсөн диффузээр ус (аквапорин) ба туйлт молекулууд (глюкоз, ион) концентрацийн ихээс бага руу ГФА зарцуулахгүй нэвтэрнэ.' },
+        { id: 'pump', tag: 'Идэвхтэй зөөвөрлөлт', title: 'ГФА-аар ажиллах Ионы шахуурга', desc: 'Концентрацийн градиентын эсрэг (багаас их рүү) Na⁺, K⁺, NO₃⁻ ионыг зөөхдөө ГФА-г ГДФ болгон задалж энерги гаргана.' },
+        { id: 'sav', tag: 'Геометрийн хууль', title: 'SA:V Харьцаа (1см vs 3см)', desc: 'Бие томроход эзэлхүүн (r³) нь гадаргуугаас (r²) хурдан өсдөг тул том бие махбодод ксилем, флоэм эсвэл цусны эргэлт заавал шаардлагатай.' }
+      ],
+      '6.2': [
+        { id: 'xylem', tag: 'Модлог (Ксилем)', title: 'Трахей ба Трахеид (Үхсэн эс)', desc: 'Хөндлөн хана нь уусаж тасралтгүй хоолой үүсгэсэн үхсэн эсүүд. Хажуугийн сүвээр усыг хажуу тийш нэвтрүүлж, усыг дээш (1 чиглэлд) зөөнө.' },
+        { id: 'lignin', tag: 'Механик бат бөх', title: 'Лигниний зузаарал', desc: 'Цагираг, мушгиа, шаталсан хэлбэрээр сууж ханыг ус үл нэвтрүүлэх, сөрөг даралт даах бат бөх тулгуур болгодог.' },
+        { id: 'sieve', tag: 'Долон (Флоэм)', title: 'Шигшүүрт хоолой ба Илтэс', desc: 'Бөөм ба вакуоль нь ууссан амьд эс. Хоёр эсийн заагт сүвтэй шигшүүрт илтэс байх ба сахарозыг дээш доош (2 чиглэлд) дамжуулна.' },
+        { id: 'companion', tag: 'Энергийн төв', title: 'Дагавар эс ба Плазмодесм', desc: 'Том бөөм, олон митохондритой амьд эс. Плазмодесм сувгаар шигшүүрт хоолойд ГФА нийлүүлж сахароз ачна.' }
+      ],
+      '6.3': [
+        { id: 'cuticle', tag: 'Хамгаалалт', title: 'Лаван Кутикул ба Дээд Эпидермис', desc: 'Нарны туяа нэвтрүүлдэг тунгалаг, ус үл нэвтрүүлэх лаван бүрхүүл. Илүүдэл ууршилтыг хаадаг.' },
+        { id: 'mesophyll', tag: 'Фотосинтез ба Ууршилт', title: 'Баганан ба Хөвсгөр мезофилл', desc: 'Хлоропластаар баялаг баганан эс ба агаарын зай ихтэй хөвсгөр эс. Эсийн хананаас ус ууршиж агаарын зайг дүүргэнэ.' },
+        { id: 'stomata', tag: 'Хий ба Уурын хаалга', title: 'Амсар ба Хаагч эсүүд', desc: 'K⁺ ион ба ус орж тургор өсөхөд дотор зузаан хана татагдаж нээгдэнэ. Харанхуй/хуурай үед ABA даавраар хаагдана.' },
+        { id: 'potometer', tag: 'Хэмжилт', title: 'Когези-Таталцлын урсгал', desc: 'Амсраар уурших ус нь ксилем дэх усны молекулуудын когези (устөрөгчийн холбоо)-оор тасралтгүй таталт үүсгэнэ.' }
+      ],
+      '6.4': [
+        { id: 'roothair', tag: 'Шингээх эрхтэн', title: 'Үндэсний үсэнцэр эс', desc: 'Хөрсний эрдсийг ГФА-аар идэвхтэй шингээж Ψ-г бууруулснаар (-250 кПа) ус осмосоор орж ирнэ. Гадаргууг асар их тэлдэг.' },
+        { id: 'apoplast', tag: 'Хурдан зам', title: 'Апопластын зам (Эсийн хана)', desc: 'Целлюлоз хана ба эс хоорондын зайгаар мембран нэвтрэхгүй хамгийн хурдан дамжих зам. Каспарын зурваст тулж зогсоно.' },
+        { id: 'symplast', tag: 'Хяналттай зам', title: 'Симпласт ба Вакуолын зам', desc: 'Цитоплазм болон плазмодесм сувгаар дамжих зам. Мембраны шүүлтүүрээр ордог тул хортой бодисоос хамгаална.' },
+        { id: 'casparian', tag: 'Биологийн шүүлтүүр', title: 'Эндодерм ба Каспарын зурвас', desc: 'Ус үл нэвтрүүлэх суберин тууз. Апопластыг хааж усыг мембран руу чиглүүлэн, ксилемд үндэсний даралт үүсгэнэ.' }
+      ]
+    };
+
+    let currentTopicId = '6.1';
+    let currentTab = 'diagram';
+    let currentDiagramMode = 'default';
+    let envState = { light: 80, wind: 60, humidity: 30, temp: 26 };
+
+    const STORAGE_KEY = 'bio11_ch6_pro_v1';
+    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let currentLevelKey = 'easy';
+    let currentQuestions = [];
+    let currentQIndex = 0;
+    let currentScore = 0;
+    let streak = 0;
+    let answeredCurrent = false;
+
+    const LEVEL_META = {
+      easy: { label: 'Хялбар (Easy)', icon: '🌱', desc: 'Үндсэн ойлголт, нэр томьёо (10 асуулт)' },
+      medium: { label: 'Дунд (Medium)', icon: '🌿', desc: 'Бүтэц, үйл явцын уялдаа (10 асуулт)' },
+      hard: { label: 'Хүнд (Hard)', icon: '🧬', desc: 'Задлан шинжилгээ, туршилт, тооцоо (10 асуулт)' }
+    };
+
+    function renderSidebar() {
+      const menu = document.getElementById('sidebar-menu');
+      menu.innerHTML = TOPICS.map(t => {
+        const s = (progress[`${t.id}_easy`] || 0) + (progress[`${t.id}_medium`] || 0) + (progress[`${t.id}_hard`] || 0);
+        return `
+          <button class="menu-item ${t.id === currentTopicId ? 'active' : ''}" onclick="selectTopic('${t.id}')">
+            <div class="menu-item-top">
+              <span class="menu-badge">Сэдэв ${t.num}</span>
+              <span class="menu-score">${s} / 30</span>
+            </div>
+            <span class="menu-title">${t.title}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTopic(topicId) {
+      currentTopicId = topicId;
+      currentDiagramMode = 'default';
+      const topic = TOPICS.find(t => t.id === topicId);
+      document.getElementById('active-topic-title').textContent = `${topic.num} ${topic.title}`;
+      document.getElementById('active-topic-subtitle').textContent = `📖 Сурах бичгийн ${topic.page} • Интерактив зураг, онол, 30 сорил`;
+
+      renderSidebar();
+      renderDiagramPane();
+      renderTheoryPane();
+      renderLevelsGrid();
+      backToLevels();
+
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['diagram', 'theory', 'quiz'].forEach(t => {
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tabName);
+        document.getElementById(`pane-${t}`).classList.toggle('active', t === tabName);
+      });
+    }
+
+    function toggleSidebar(e) {
+      e.stopPropagation();
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+    function closeMobileSidebarOnBg() {
+      if (window.innerWidth <= 860) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function selectHotspot(topicId, spotId) {
+      const spots = HOTSPOTS[topicId];
+      const spot = spots.find(s => s.id === spotId) || spots[0];
+      document.getElementById('hotspot-tag').textContent = spot.tag;
+      document.getElementById('hotspot-title').textContent = spot.title;
+      document.getElementById('hotspot-desc').textContent = spot.desc;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.spot === spot.id);
+      });
+    }
+
+    function renderDiagramPane(mode = currentDiagramMode) {
+      currentDiagramMode = mode;
+      const svgBox = document.getElementById('svg-container');
+      const modesBox = document.getElementById('diagram-modes');
+      const extraBox = document.getElementById('extra-controls-container');
+      const spots = HOTSPOTS[currentTopicId];
+
+      document.getElementById('hotspot-chips').innerHTML = spots.map((s, idx) =>
+        `<button class="chip-btn ${idx===0?'active':''}" data-spot="${s.id}" onclick="selectHotspot('${currentTopicId}','${s.id}')">${s.title.split('(')[0].trim()}</button>`
+      ).join('');
+      selectHotspot(currentTopicId, spots[0].id);
+
+      extraBox.innerHTML = '';
+
+      if (currentTopicId === '6.1') {
+        document.getElementById('diagram-heading').textContent = 'Мембраны фосфолипид бүтэц ба SA:V харьцаа';
+        modesBox.innerHTML = `
+          <button class="mode-btn ${mode==='default'?'active':''}" onclick="renderDiagramPane('default')">Мембраны зөөвөрлөлт</button>
+          <button class="mode-btn ${mode==='sav'?'active':''}" onclick="renderDiagramPane('sav')">3D SA:V Харьцаа</button>
+        `;
+        if (mode === 'sav') {
+          svgBox.innerHTML = `
+            <svg viewBox="0 0 600 340">
+              <defs>
+                <linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+                <linearGradient id="c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+                <linearGradient id="c3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+              </defs>
+              <rect width="600" height="340" fill="#030f0c"/>
+              <text x="300" y="30" fill="#ecfdf5" font-size="15" font-weight="800" text-anchor="middle">Эсийн хэмжээ ба Гадаргуу/Эзэлхүүний (SA:V) харьцаа</text>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','sav')" transform="translate(55, 110)">
+                <rect x="0" y="20" width="44" height="44" fill="url(#c1)" stroke="#a7f3d0" stroke-width="2"/>
+                <polygon points="0,20 18,4 62,4 44,20" fill="#6ee7b7" opacity="0.85" stroke="#a7f3d0"/>
+                <polygon points="44,20 62,4 62,48 44,64" fill="#047857" stroke="#a7f3d0"/>
+                <text x="30" y="92" fill="#6ee7b7" font-size="13" font-weight="800" text-anchor="middle">1 см × 1 см</text>
+                <text x="30" y="112" fill="#cbd5e1" font-size="11" text-anchor="middle">SA = 6 см² | V = 1 см³</text>
+                <text x="30" y="132" fill="#34d399" font-size="13" font-weight="800" text-anchor="middle">SA:V = 6 : 1</text>
+                <text x="30" y="152" fill="#94b8ac" font-size="10.5" text-anchor="middle">✔ Диффуз маш хурдан</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','sav')" transform="translate(215, 85)">
+                <rect x="0" y="28" width="84" height="84" fill="url(#c2)" stroke="#a5f3fc" stroke-width="2"/>
+                <polygon points="0,28 28,2 112,2 84,28" fill="#67e8f9" opacity="0.8" stroke="#a5f3fc"/>
+                <polygon points="84,28 112,2 112,86 84,112" fill="#0369a1" stroke="#a5f3fc"/>
+                <text x="55" y="138" fill="#67e8f9" font-size="13" font-weight="800" text-anchor="middle">2 см × 2 см</text>
+                <text x="55" y="156" fill="#cbd5e1" font-size="11" text-anchor="middle">SA = 24 см² | V = 8 см³</text>
+                <text x="55" y="176" fill="#22d3ee" font-size="13" font-weight="800" text-anchor="middle">SA:V = 3 : 1</text>
+                <text x="55" y="196" fill="#fde68a" font-size="10.5" text-anchor="middle">⚠ Зай холдож удааширна</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','sav')" transform="translate(395, 58)">
+                <rect x="0" y="36" width="122" height="122" fill="url(#c3)" stroke="#fecdd3" stroke-width="2"/>
+                <polygon points="0,36 36,2 158,2 122,36" fill="#fda4af" opacity="0.8" stroke="#fecdd3"/>
+                <polygon points="122,36 158,2 158,124 122,158" fill="#9f1239" stroke="#fecdd3"/>
+                <line x1="61" y1="97" x2="10" y2="97" stroke="#fff" stroke-dasharray="3 3"/>
+                <circle cx="61" cy="97" r="5" fill="#fff"/>
+                <text x="75" y="182" fill="#fda4af" font-size="13" font-weight="800" text-anchor="middle">3 см × 3 см</text>
+                <text x="75" y="200" fill="#cbd5e1" font-size="11" text-anchor="middle">SA = 54 см² | V = 27 см³</text>
+                <text x="75" y="220" fill="#fb7185" font-size="13" font-weight="800" text-anchor="middle">SA:V = 2 : 1</text>
+                <text x="75" y="240" fill="#fca5a5" font-size="10.5" text-anchor="middle">✖ Дамжуулах систем хэрэгтэй</text>
+              </g>
+            </svg>`;
+        } else {
+          let headsTop = '', headsBot = '';
+          for (let x = 22; x <= 578; x += 22) {
+            if ((x > 165 && x < 225) || (x > 365 && x < 435)) continue;
+            headsTop += `<circle cx="${x}" cy="130" r="8" fill="#34d399" stroke="#a7f3d0" stroke-width="1"/>
+                         <path d="M${x-3} 138 Q${x-6} 152 ${x-2} 165 M${x+3} 138 Q${x+6} 152 ${x+2} 165" stroke="#fde68a" stroke-width="1.6" fill="none"/>`;
+            headsBot += `<circle cx="${x}" cy="206" r="8" fill="#34d399" stroke="#a7f3d0" stroke-width="1"/>
+                         <path d="M${x-3} 198 Q${x-5} 184 ${x-2} 171 M${x+3} 198 Q${x+5} 184 ${x+2} 171" stroke="#fde68a" stroke-width="1.6" fill="none"/>`;
+          }
+          svgBox.innerHTML = `
+            <svg viewBox="0 0 600 340">
+              <defs>
+                <linearGradient id="protCyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0891b2"/><stop offset="50%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0891b2"/></linearGradient>
+                <linearGradient id="protAmber" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+              </defs>
+              <rect width="600" height="340" fill="#030f0c"/>
+              <rect x="0" y="0" width="600" height="125" fill="rgba(6,182,212,0.06)"/>
+              <rect x="0" y="210" width="600" height="130" fill="rgba(16,185,129,0.06)"/>
+              <text x="16" y="26" fill="#67e8f9" font-size="12" font-weight="700">Эсийн гадна орчин (Экстрацеллюляр шингэн)</text>
+              <text x="16" y="322" fill="#6ee7b7" font-size="12" font-weight="700">Эсийн дотор орчин (Цитоплазм)</text>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','bilayer')">${headsTop}${headsBot}</g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','channel')">
+                <rect x="165" y="114" width="22" height="108" rx="10" fill="url(#protCyan)" stroke="#a5f3fc"/>
+                <rect x="203" y="114" width="22" height="108" rx="10" fill="url(#protCyan)" stroke="#a5f3fc"/>
+                <text x="195" y="102" fill="#a5f3fc" font-size="11" font-weight="700" text-anchor="middle">Сувгийн уураг</text>
+                <circle cx="176" cy="60" r="6" fill="#67e8f9"/><circle cx="212" cy="52" r="6" fill="#67e8f9"/>
+                <circle cx="195" cy="76" r="6" fill="#67e8f9"/>
+                <circle cx="195" cy="75" r="7" fill="#22d3ee"><animate attributeName="cy" values="65;265" dur="2.2s" repeatCount="indefinite"/></circle>
+                <text x="195" y="286" fill="#94b8ac" font-size="10.5" text-anchor="middle">Их → Бага (ГФА-гүй)</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','pump')">
+                <path d="M368 114 C360 140, 360 195, 368 222 L392 222 C386 190, 386 145, 392 114 Z" fill="url(#protAmber)" stroke="#fde68a"/>
+                <path d="M432 114 C440 140, 440 195, 432 222 L408 222 C414 190, 414 145, 408 114 Z" fill="url(#protAmber)" stroke="#fde68a"/>
+                <text x="400" y="102" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Ионы шахуурга (K⁺/NO₃⁻)</text>
+                <circle cx="400" cy="70" r="6.5" fill="#fbbf24"><animate attributeName="cy" values="65;265" dur="1.9s" repeatCount="indefinite"/></circle>
+                <circle cx="370" cy="260" r="6" fill="#fbbf24"/><circle cx="430" cy="268" r="6" fill="#fbbf24"/>
+                <circle cx="415" cy="245" r="6" fill="#fbbf24"/><circle cx="385" cy="280" r="6" fill="#fbbf24"/>
+                <rect x="444" y="216" width="66" height="28" rx="8" fill="#e11d48" stroke="#fda4af"/>
+                <text x="477" y="234" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">ГФА → ГДФ</text>
+                <text x="400" y="302" fill="#fde68a" font-size="10.5" text-anchor="middle">Бага → Их (Энерги зарцуулна)</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.1','bilayer')">
+                <text x="85" y="102" fill="#d1fae5" font-size="10.5" font-weight="700" text-anchor="middle">Энгийн диффуз (O₂)</text>
+                <circle cx="85" cy="115" r="5" fill="#a7f3d0"><animate attributeName="cy" values="70;255" dur="2.6s" repeatCount="indefinite"/></circle>
+              </g>
+            </svg>`;
+        }
+      }
+      else if (currentTopicId === '6.2') {
+        document.getElementById('diagram-heading').textContent = 'Ксилем ба Флоэмийн нарийвчилсан анатоми';
+        modesBox.innerHTML = `
+          <button class="mode-btn ${mode==='default'?'active':''}" onclick="renderDiagramPane('default')">Босоо огтлол (Гуурс & Хоолой)</button>
+          <button class="mode-btn ${mode==='cross'?'active':''}" onclick="renderDiagramPane('cross')">Иш ба Үндэсний хөндлөн огтлол</button>
+        `;
+        if (mode === 'cross') {
+          svgBox.innerHTML = `
+            <svg viewBox="0 0 600 340">
+              <rect width="600" height="340" fill="#030f0c"/>
+              <g transform="translate(155, 175)">
+                <text x="0" y="-142" fill="#a7f3d0" font-size="13" font-weight="800" text-anchor="middle">Хос талт ургамлын ИШ (хөндлөн)</text>
+                <circle cx="0" cy="0" r="115" fill="rgba(16,185,129,0.1)" stroke="#34d399" stroke-width="4"/>
+                <circle cx="0" cy="0" r="78" fill="none" stroke="rgba(253,230,138,0.35)" stroke-dasharray="4 4" stroke-width="2"/>
+                <text x="0" y="5" fill="#94b8ac" font-size="11" text-anchor="middle">Голч (Паренхим)</text>
+                ${[0,45,90,135,180,225,270,315].map(deg => `
+                  <g transform="rotate(${deg}) translate(0, -82)">
+                    <path d="M-14,0 A14,14 0 0,1 14,0 Z" fill="#10b981" stroke="#6ee7b7"/>
+                    <path d="M-14,2 L14,2 L9,20 L-9,20 Z" fill="#0891b2" stroke="#67e8f9"/>
+                    <line x1="-14" y1="1" x2="14" y2="1" stroke="#fbbf24" stroke-width="2.5"/>
+                  </g>
+                `).join('')}
+                <text x="0" y="138" fill="#67e8f9" font-size="11" text-anchor="middle">Цагираг багц: Дотор Ксилем • Дунд Камби • Гадна Флоэм</text>
+              </g>
+              <line x1="305" y1="25" x2="305" y2="315" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4 4"/>
+              <g transform="translate(450, 175)">
+                <text x="0" y="-142" fill="#fcd34d" font-size="13" font-weight="800" text-anchor="middle">Хос талт ургамлын ҮНДЭС (хөндлөн)</text>
+                <circle cx="0" cy="0" r="110" fill="rgba(16,185,129,0.08)" stroke="#34d399" stroke-width="3"/>
+                <circle cx="0" cy="0" r="52" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="4" stroke-dasharray="8 3"/>
+                <path d="M-32,-8 L-8,-8 L-8,-32 L8,-32 L8,-8 L32,-8 L32,8 L8,8 L8,32 L-8,32 L-8,8 L-32,8 Z" fill="#06b6d4" stroke="#a5f3fc" stroke-width="2"/>
+                <circle cx="-22" cy="-22" r="9" fill="#10b981" stroke="#a7f3d0"/>
+                <circle cx="22" cy="-22" r="9" fill="#10b981" stroke="#a7f3d0"/>
+                <circle cx="-22" cy="22" r="9" fill="#10b981" stroke="#a7f3d0"/>
+                <circle cx="22" cy="22" r="9" fill="#10b981" stroke="#a7f3d0"/>
+                <text x="0" y="138" fill="#fde68a" font-size="11" text-anchor="middle">Төвдөө Х хэлбэртэй Ксилем • Салааны завсарт Флоэм</text>
+              </g>
+            </svg>`;
+        } else {
+          svgBox.innerHTML = `
+            <svg viewBox="0 0 600 340">
+              <rect width="600" height="340" fill="#030f0c"/>
+              <g class="svg-hotspot" onclick="selectHotspot('6.2','xylem')">
+                <text x="145" y="26" fill="#67e8f9" font-size="13.5" font-weight="800" text-anchor="middle">КСИЛЕМ (Ус + Эрдэс ↑)</text>
+                <path d="M45,280 L45,75 L62,48 L78,75 L78,280 L62,305 Z" fill="rgba(6,182,212,0.1)" stroke="#0891b2" stroke-width="3"/>
+                <circle cx="62" cy="115" r="4" fill="#030f0c" stroke="#67e8f9"/><circle cx="62" cy="185" r="4" fill="#030f0c" stroke="#67e8f9"/>
+                <text x="62" y="325" fill="#94b8ac" font-size="10" text-anchor="middle">Трахеид</text>
+                <rect x="108" y="48" width="90" height="248" fill="rgba(6,182,212,0.12)" stroke="#22d3ee" stroke-width="4"/>
+                <g class="svg-hotspot" onclick="event.stopPropagation();selectHotspot('6.2','lignin')">
+                  <path d="M108,82 Q153,96 198,82 M108,118 Q153,132 198,118 M108,154 Q153,168 198,154" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                  <ellipse cx="153" cy="204" rx="45" ry="7" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                  <ellipse cx="153" cy="248" rx="45" ry="7" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                  <circle cx="198" cy="135" r="5" fill="#030f0c" stroke="#fbbf24" stroke-width="2"/>
+                  <circle cx="198" cy="226" r="5" fill="#030f0c" stroke="#fbbf24" stroke-width="2"/>
+                </g>
+                <circle cx="135" cy="175" r="6" fill="#38bdf8" class="anim-up-1"/>
+                <circle cx="168" cy="175" r="5.5" fill="#a5f3fc" class="anim-up-2"/>
+                <circle cx="150" cy="175" r="6" fill="#0ea5e9" class="anim-up-3"/>
+                <text x="153" y="325" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Трахей (Лигнинтэй)</text>
+              </g>
+              <line x1="255" y1="20" x2="255" y2="325" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4 4"/>
+              <g class="svg-hotspot" onclick="selectHotspot('6.2','sieve')">
+                <text x="430" y="26" fill="#6ee7b7" font-size="13.5" font-weight="800" text-anchor="middle">ФЛОЭМ (Сахароз ↑↓)</text>
+                <rect x="305" y="48" width="110" height="248" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="4"/>
+                <rect x="311" y="54" width="98" height="236" rx="4" fill="none" stroke="rgba(52,211,153,0.35)" stroke-width="3"/>
+                <line x1="305" y1="128" x2="415" y2="128" stroke="#34d399" stroke-width="7" stroke-dasharray="10 7"/>
+                <line x1="305" y1="216" x2="415" y2="216" stroke="#34d399" stroke-width="7" stroke-dasharray="10 7"/>
+                <text x="295" y="132" fill="#a7f3d0" font-size="9.5" text-anchor="end">Шигшүүрт</text>
+                <text x="295" y="143" fill="#a7f3d0" font-size="9.5" text-anchor="end">илтэс</text>
+                <circle cx="335" cy="172" r="6.5" fill="#fbbf24" class="anim-down-1"/>
+                <circle cx="385" cy="172" r="6" fill="#f59e0b" class="anim-up-2"/>
+                <circle cx="360" cy="172" r="6.5" fill="#fcd34d" class="anim-down-2"/>
+                <text x="360" y="325" fill="#6ee7b7" font-size="10.5" font-weight="700" text-anchor="middle">Шигшүүрт хоолой</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.2','companion')">
+                <rect x="425" y="62" width="84" height="218" rx="16" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="3"/>
+                <line x1="415" y1="98" x2="425" y2="98" stroke="#fde68a" stroke-width="3"/>
+                <line x1="415" y1="168" x2="425" y2="168" stroke="#fde68a" stroke-width="3"/>
+                <line x1="415" y1="242" x2="425" y2="242" stroke="#fde68a" stroke-width="3"/>
+                <ellipse cx="467" cy="140" rx="22" ry="30" fill="#059669" stroke="#a7f3d0" stroke-width="2"/>
+                <circle cx="467" cy="138" r="8" fill="#022c22"/>
+                <text x="467" y="142" fill="#ecfdf5" font-size="8.5" font-weight="700" text-anchor="middle">Бөөм</text>
+                <ellipse cx="452" cy="200" rx="12" ry="6" fill="#f43f5e" stroke="#fda4af"/>
+                <ellipse cx="480" cy="224" rx="12" ry="6" fill="#f43f5e" stroke="#fda4af"/>
+                <ellipse cx="462" cy="248" rx="12" ry="6" fill="#f43f5e" stroke="#fda4af"/>
+                <text x="467" y="92" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">ГФА⚡</text>
+                <text x="467" y="325" fill="#fde68a" font-size="10.5" font-weight="700" text-anchor="middle">Дагавар эс</text>
+              </g>
+            </svg>`;
+        }
+      }
+      else if (currentTopicId === '6.3') {
+        document.getElementById('diagram-heading').textContent = 'Навчны хөндлөн огтлол ба Транспирацын симуляци';
+        modesBox.innerHTML = `
+          <button class="mode-btn ${mode==='default'?'active':''}" onclick="renderDiagramPane('default')">Навчны бүтэц & Амсар</button>
+          <button class="mode-btn ${mode==='potometer'?'active':''}" onclick="renderDiagramPane('potometer')">Потометр багаж</button>
+        `;
+        if (mode === 'potometer') {
+          svgBox.innerHTML = `
+            <svg viewBox="0 0 600 340">
+              <rect width="600" height="340" fill="#030f0c"/>
+              <text x="300" y="28" fill="#67e8f9" font-size="14" font-weight="800" text-anchor="middle">Потометр — Транспирацын хурд хэмжигч багаж</text>
+              <rect x="115" y="95" width="14" height="90" fill="#10b981"/>
+              <path d="M115,120 C75,115 55,85 75,70 C100,72 115,98 115,120 Z" fill="#34d399"/>
+              <path d="M129,110 C169,105 189,75 169,60 C144,62 129,88 129,110 Z" fill="#34d399"/>
+              <circle cx="80" cy="70" r="4" fill="#67e8f9" class="anim-vapor"/>
+              <circle cx="165" cy="60" r="4.5" fill="#67e8f9" class="anim-vapor" style="animation-delay:0.8s"/>
+              <rect x="108" y="168" width="28" height="22" rx="4" fill="#f59e0b"/>
+              <path d="M122,190 L122,250 L495,250 L495,280" fill="none" stroke="#67e8f9" stroke-width="14" opacity="0.28"/>
+              <path d="M122,190 L122,250 L495,250 L495,280" fill="none" stroke="#22d3ee" stroke-width="2"/>
+              <rect x="260" y="155" width="32" height="58" rx="6" fill="rgba(6,182,212,0.3)" stroke="#67e8f9" stroke-width="2"/>
+              <line x1="276" y1="213" x2="276" y2="245" stroke="#67e8f9" stroke-width="6"/>
+              <text x="276" y="145" fill="#a5f3fc" font-size="10.5" text-anchor="middle">Усны нөөцлүүр</text>
+              <rect x="462" y="235" width="68" height="75" rx="6" fill="rgba(6,182,212,0.25)" stroke="#38bdf8" stroke-width="2"/>
+              <line x1="295" y1="268" x2="445" y2="268" stroke="#94b8ac" stroke-width="2"/>
+              <text x="370" y="286" fill="#94b8ac" font-size="10.5" text-anchor="middle">Хэмжих хуваарь (мм)</text>
+              <ellipse cx="420" cy="250" rx="10" ry="5" fill="#fff"><animate attributeName="cx" values="435;305" dur="3.5s" repeatCount="indefinite"/></ellipse>
+              <text x="370" y="232" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">← Агаарын хөөс зүүн тийш шилжинэ</text>
+            </svg>`;
+        } else {
+          const rate = Math.max(5, Math.round((envState.light * 0.4 + envState.wind * 0.35 + envState.temp * 1.4 - envState.humidity * 0.45)));
+          const isOpen = envState.light > 25 && envState.humidity < 92;
+          const speed = Math.max(0.7, (3.2 - rate / 45)).toFixed(1);
+
+          svgBox.innerHTML = `
+            <svg viewBox="0 0 600 340">
+              <rect width="600" height="340" fill="#030f0c"/>
+              <g class="svg-hotspot" onclick="selectHotspot('6.3','cuticle')">
+                <rect x="30" y="24" width="540" height="10" rx="4" fill="#fde68a" opacity="0.55"/>
+                <rect x="30" y="34" width="540" height="28" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="2"/>
+                <text x="300" y="52" fill="#d1fae5" font-size="11" font-weight="700" text-anchor="middle">Кутикул ба Дээд эпидермис</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.3','mesophyll')">
+                ${[40,92,144,196,248,300,352,404,456,508].map(x => `
+                  <rect x="${x}" y="66" width="44" height="72" rx="8" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+                  <circle cx="${x+14}" cy="86" r="5" fill="#4ade80"/><circle cx="${x+30}" cy="102" r="5" fill="#4ade80"/>
+                  <circle cx="${x+16}" cy="120" r="5" fill="#4ade80"/>
+                `).join('')}
+                <circle cx="85" cy="175" r="24" fill="#047857" stroke="#34d399" stroke-width="2"/>
+                <circle cx="150" cy="200" r="22" fill="#047857" stroke="#34d399" stroke-width="2"/>
+                <circle cx="445" cy="178" r="24" fill="#047857" stroke="#34d399" stroke-width="2"/>
+                <circle cx="515" cy="198" r="22" fill="#047857" stroke="#34d399" stroke-width="2"/>
+              </g>
+              <g transform="translate(260, 175)">
+                <circle cx="0" cy="0" r="38" fill="rgba(6,182,212,0.16)" stroke="#34d399" stroke-width="2.5"/>
+                <path d="M-24,-2 A24,24 0 0,1 24,-2 Z" fill="#0891b2" stroke="#67e8f9"/>
+                <path d="M-24,2 A24,24 0 0,0 24,2 Z" fill="#10b981" stroke="#6ee7b7"/>
+                <text x="0" y="-8" fill="#fff" font-size="9.5" font-weight="800" text-anchor="middle">Ксилем</text>
+                <text x="0" y="16" fill="#022c22" font-size="9.5" font-weight="800" text-anchor="middle">Флоэм</text>
+              </g>
+              <g class="svg-hotspot" onclick="selectHotspot('6.3','stomata')">
+                <rect x="30" y="246" width="225" height="28" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="2"/>
+                <rect x="345" y="246" width="225" height="28" fill="rgba(52,211,153,0.2)" stroke="#34d399" stroke-width="2"/>
+                <ellipse cx="${isOpen ? 268 : 284}" cy="260" rx="16" ry="12" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+                <ellipse cx="${isOpen ? 332 : 316}" cy="260" rx="16" ry="12" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+                <text x="300" y="294" fill="${isOpen?'#67e8f9':'#fda4af'}" font-size="11.5" font-weight="800" text-anchor="middle">
+                  ${isOpen ? 'Амсар нээлттэй (Тургор өндөр)' : 'Амсар хаалттай (Ус хэмнэж байна)'}
+                </text>
+              </g>
+              ${isOpen ? `
+                <circle cx="292" cy="285" r="5" fill="#67e8f9">
+                  <animate attributeName="cy" values="230;325" dur="${speed}s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0.9;0" dur="${speed}s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="308" cy="285" r="6" fill="#a5f3fc">
+                  <animate attributeName="cy" values="220;325" dur="${speed}s" begin="0.5s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0.9;0" dur="${speed}s" begin="0.5s" repeatCount="indefinite"/>
+                </circle>
+              ` : ''}
+              <rect x="420" y="286" width="150" height="36" rx="10" fill="rgba(6,182,212,0.18)" stroke="#22d3ee"/>
+              <text x="495" y="309" fill="#cffafe" font-size="12" font-weight="800" text-anchor="middle">Хурд: ${isOpen ? rate : 2} мл/цаг</text>
+            </svg>`;
+
+          extraBox.innerHTML = `
+            <div class="env-controls">
+              <div style="font-size:0.8rem;font-weight:800;color:var(--cyan-l);margin-bottom:8px;">🎛️ Орчны нөхцөл тохируулах (Симуляци)</div>
+              <div class="env-row"><span>☀️ Гэрэл (${envState.light}%)</span><input type="range" min="0" max="100" value="${envState.light}" oninput="updateEnv('light',this.value)"></div>
+              <div class="env-row"><span>💨 Салхи (${envState.wind}%)</span><input type="range" min="0" max="100" value="${envState.wind}" oninput="updateEnv('wind',this.value)"></div>
+              <div class="env-row"><span>💧 Чийгшил (${envState.humidity}%)</span><input type="range" min="0" max="100" value="${envState.humidity}" oninput="updateEnv('humidity',this.value)"></div>
+              <div class="env-row"><span>🌡️ Температур (${envState.temp}°C)</span><input type="range" min="5" max="45" value="${envState.temp}" oninput="updateEnv('temp',this.value)"></div>
+            </div>`;
+        }
+      }
+      else if (currentTopicId === '6.4') {
+        document.getElementById('diagram-heading').textContent = 'Үндэсний ус шингээлт: Апопласт ба Симпласт зам';
+        modesBox.innerHTML = `
+          <button class="mode-btn ${mode==='default'?'active':''}" onclick="renderDiagramPane('default')">Бүх 3 зам</button>
+          <button class="mode-btn ${mode==='apoplast'?'active':''}" onclick="renderDiagramPane('apoplast')">Апопласт (Каспар хаана)</button>
+          <button class="mode-btn ${mode==='symplast'?'active':''}" onclick="renderDiagramPane('symplast')">Симпласт (Плазмодесм)</button>
+        `;
+        svgBox.innerHTML = `
+          <svg viewBox="0 0 600 340">
+            <rect width="600" height="340" fill="#030f0c"/>
+            <rect x="8" y="36" width="84" height="254" rx="10" fill="rgba(120,53,15,0.22)" stroke="#92400e" stroke-dasharray="4 4"/>
+            <circle cx="32" cy="70" r="10" fill="#78350f"/><circle cx="65" cy="95" r="12" fill="#78350f"/>
+            <circle cx="38" cy="230" r="13" fill="#78350f"/><circle cx="66" cy="260" r="9" fill="#78350f"/>
+            <text x="50" y="55" fill="#fcd34d" font-size="11" font-weight="800" text-anchor="middle">ХӨРС</text>
+            <text x="50" y="280" fill="#67e8f9" font-size="10.5" font-weight="700" text-anchor="middle">Ψ = -50 кПа</text>
+
+            <g class="svg-hotspot" onclick="selectHotspot('6.4','roothair')">
+              <path d="M 32 145 L 105 145 L 105 90 L 185 90 L 185 225 L 105 225 L 105 170 L 32 170 Z"
+                    fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="3.5"/>
+              <ellipse cx="145" cy="158" rx="28" ry="42" fill="rgba(6,182,212,0.18)" stroke="#22d3ee" stroke-dasharray="3 3"/>
+              <circle cx="152" cy="108" r="9" fill="#10b981"/>
+              <text x="145" y="246" fill="#a7f3d0" font-size="11" font-weight="700" text-anchor="middle">Үсэнцэр эс</text>
+              <text x="145" y="262" fill="#67e8f9" font-size="10" text-anchor="middle">Ψ = -250 кПа</text>
+            </g>
+
+            <rect x="192" y="90" width="84" height="135" rx="8" fill="rgba(16,185,129,0.14)" stroke="#34d399" stroke-width="3"/>
+            <rect x="282" y="90" width="84" height="135" rx="8" fill="rgba(16,185,129,0.14)" stroke="#34d399" stroke-width="3"/>
+            <text x="278" y="246" fill="#a7f3d0" font-size="11" font-weight="700" text-anchor="middle">Холтосны паренхим</text>
+            <text x="278" y="262" fill="#67e8f9" font-size="10" text-anchor="middle">Ψ = -420 кПа</text>
+
+            <g class="svg-hotspot" onclick="selectHotspot('6.4','casparian')">
+              <rect x="374" y="90" width="76" height="135" rx="8" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="3"/>
+              <rect x="406" y="80" width="12" height="44" rx="4" fill="#f43f5e" stroke="#fecdd3"/>
+              <rect x="406" y="190" width="12" height="44" rx="4" fill="#f43f5e" stroke="#fecdd3"/>
+              <text x="412" y="68" fill="#fda4af" font-size="11" font-weight="800" text-anchor="middle">Каспарын зурвас</text>
+              <text x="412" y="246" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Эндодерм</text>
+            </g>
+
+            <rect x="470" y="55" width="115" height="205" rx="12" fill="rgba(6,182,212,0.18)" stroke="#06b6d4" stroke-width="4"/>
+            <text x="527" y="152" fill="#67e8f9" font-size="15" font-weight="800" text-anchor="middle">КСИЛЕМ</text>
+            <text x="527" y="172" fill="#a5f3fc" font-size="11" text-anchor="middle">Ψ = -800 кПа</text>
+            <circle cx="505" cy="155" r="5" fill="#38bdf8" class="anim-up-1"/>
+            <circle cx="550" cy="155" r="5" fill="#67e8f9" class="anim-up-2"/>
+
+            <g class="svg-hotspot" onclick="selectHotspot('6.4','apoplast')" opacity="${mode==='symplast'?0.15:1}">
+              <path d="M 60 144 L 105 144 L 105 90 L 404 90 L 404 152 L 474 152"
+                    fill="none" stroke="#fb7185" stroke-width="4" class="anim-dash"/>
+              <text x="245" y="42" fill="#fda4af" font-size="11.5" font-weight="700" text-anchor="middle">Апопласт (Эсийн ханаар → Зурваст тулж мембран нэвтэрнэ)</text>
+            </g>
+
+            <g class="svg-hotspot" onclick="selectHotspot('6.4','symplast')" opacity="${mode==='apoplast'?0.15:1}">
+              <path d="M 60 160 L 474 160" fill="none" stroke="#22d3ee" stroke-width="4" class="anim-dash-slow"/>
+              <text x="278" y="305" fill="#67e8f9" font-size="11.5" font-weight="700" text-anchor="middle">Симпласт (Цитоплазм + Плазмодесмээр шууд дамжина)</text>
+            </g>
+          </svg>`;
+      }
+    }
+
+    function updateEnv(key, val) {
+      envState[key] = Number(val);
+      renderDiagramPane('default');
+    }
+
+    function renderTheoryPane() {
+      const topic = TOPICS.find(t => t.id === currentTopicId);
+      document.getElementById('theory-container').innerHTML = topic.theory.map(card => `
+        <div class="theory-card">
+          <h3><span>${card.icon}</span> ${card.title}</h3>
+          ${card.html}
+        </div>
+      `).join('');
+    }
+
+    function renderLevelsGrid() {
+      const grid = document.getElementById('levels-grid');
+      grid.innerHTML = ['easy', 'medium', 'hard'].map(lvl => {
+        const meta = LEVEL_META[lvl];
+        const saved = progress[`${currentTopicId}_${lvl}`];
+        return `
+          <div class="level-card ${lvl}" onclick="startQuiz('${lvl}')">
+            <div>
+              <div class="lvl-head">
+                <div class="lvl-icon">${meta.icon}</div>
+                <span class="lvl-score">${saved !== undefined ? `⭐ ${saved}/10` : 'Шинэ'}</span>
+              </div>
+              <h4 style="margin-top:12px;">${meta.label}</h4>
+              <p>${meta.desc}</p>
+            </div>
+            <button class="btn-start-lvl">Сорил эхлүүлэх →</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function backToLevels() {
+      document.getElementById('quiz-level-selector').style.display = 'block';
+      document.getElementById('quiz-active-box').style.display = 'none';
+      document.getElementById('quiz-result-box').style.display = 'none';
+      renderLevelsGrid();
+    }
+
+    function startQuiz(lvl) {
+      currentLevelKey = lvl;
+      const topic = TOPICS.find(t => t.id === currentTopicId);
+      currentQuestions = topic.levels[lvl];
+      currentQIndex = 0;
+      currentScore = 0;
+      streak = 0;
+
+      document.getElementById('quiz-level-selector').style.display = 'none';
+      document.getElementById('quiz-result-box').style.display = 'none';
+      document.getElementById('quiz-active-box').style.display = 'block';
+      document.getElementById('q-level-badge').textContent = LEVEL_META[lvl].label;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = currentQuestions[currentQIndex];
+      const total = currentQuestions.length;
+
+      document.getElementById('q-counter').textContent = `Асуулт ${currentQIndex + 1} / ${total}`;
+      document.getElementById('q-score-live').textContent = `Оноо: ${currentScore}`;
+      document.getElementById('q-streak').textContent = `🔥 ${streak}`;
+      document.getElementById('q-progress-fill').style.width = `${((currentQIndex + 1) / total) * 100}%`;
+      document.getElementById('question-text').textContent = q.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('options-grid').innerHTML = q.opts.map((o, idx) => `
+        <button class="option-btn" onclick="selectOption(${idx})">
+          <span class="option-letter">${letters[idx]}</span>
+          <span>${o}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('explanation-box').classList.remove('visible');
+      document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function selectOption(idx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const q = currentQuestions[currentQIndex];
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach(b => b.disabled = true);
+
+      if (idx === q.ans) {
+        btns[idx].classList.add('correct');
+        currentScore++;
+        streak++;
+      } else {
+        btns[idx].classList.add('wrong');
+        btns[q.ans].classList.add('correct');
+        streak = 0;
+      }
+
+      document.getElementById('q-score-live').textContent = `Оноо: ${currentScore}`;
+      document.getElementById('q-streak').textContent = `🔥 ${streak}`;
+      document.getElementById('explanation-text').textContent = q.exp;
+      document.getElementById('explanation-box').classList.add('visible');
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = currentQIndex === currentQuestions.length - 1 ? 'Үр дүн харах 🏆' : 'Дараагийн асуулт →';
+    }
+
+    function nextQuestion() {
+      if (currentQIndex < currentQuestions.length - 1) {
+        currentQIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      const key = `${currentTopicId}_${currentLevelKey}`;
+      if (currentScore >= (progress[key] || 0)) {
+        progress[key] = currentScore;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      }
+      updateStats();
+      renderSidebar();
+
+      document.getElementById('quiz-active-box').style.display = 'none';
+      document.getElementById('quiz-result-box').style.display = 'block';
+      document.getElementById('result-score').textContent = `${currentScore} / 10`;
+
+      if (currentScore >= 8) {
+        document.getElementById('result-emoji').textContent = '🏆';
+        document.getElementById('result-title').textContent = 'Гайхалтай! Биологийн Мастер';
+        document.getElementById('result-msg').textContent = 'Та энэ түвшний бүх ойлголтыг маш сайн эзэмшжээ.';
+        launchConfetti();
+      } else if (currentScore >= 5) {
+        document.getElementById('result-emoji').textContent = '👍';
+        document.getElementById('result-title').textContent = 'Сайн байна!';
+        document.getElementById('result-msg').textContent = 'Дэлгэрэнгүй онол болон зураглалыг дахин харвал 10/10 авах боломжтой.';
+      } else {
+        document.getElementById('result-emoji').textContent = '📚';
+        document.getElementById('result-title').textContent = 'Дахин давтаарай';
+        document.getElementById('result-msg').textContent = 'Бодит зураг болон онолын цэс рүү орж сэдвээ бататгаарай.';
+      }
+
+      document.getElementById('next-lvl-btn').style.display = currentLevelKey === 'hard' ? 'none' : 'inline-block';
+    }
+
+    function retryQuiz() { startQuiz(currentLevelKey); }
+    function goToNextLevel() {
+      const order = ['easy', 'medium', 'hard'];
+      const next = order[order.indexOf(currentLevelKey) + 1];
+      if (next) startQuiz(next);
+    }
+
+    function updateStats() {
+      const total = Object.values(progress).reduce((a, b) => a + b, 0);
+      const done = Object.keys(progress).length;
+      document.getElementById('total-score-display').textContent = `${total} / 120`;
+      document.getElementById('completed-levels-display').textContent = `${done} / 12`;
+    }
+
+    function resetAllProgress() {
+      if (confirm('Бүх 120 асуултын оноог шинэчлэх үү?')) {
+        progress = {};
+        localStorage.removeItem(STORAGE_KEY);
+        updateStats();
+        renderSidebar();
+        renderLevelsGrid();
+      }
+    }
+
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confettis = [];
+    function launchConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+      const colors = ['#34d399', '#22d3ee', '#fbbf24', '#f472b6'];
+      confettis = Array.from({ length: 100 }, () => ({
+        x: cCanvas.width / 2, y: cCanvas.height / 2,
+        vx: (Math.random() - 0.5) * 14, vy: -(Math.random() * 12 + 4),
+        size: Math.random() * 7 + 4, color: colors[Math.floor(Math.random() * colors.length)], life: 130
+      }));
+      animateConfetti();
+    }
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettis = confettis.filter(c => c.life > 0);
+      confettis.forEach(c => {
+        c.x += c.vx; c.y += c.vy; c.vy += 0.35; c.life--;
+        cCtx.fillStyle = c.color; cCtx.fillRect(c.x, c.y, c.size, c.size);
+      });
+      if (confettis.length > 0) requestAnimationFrame(animateConfetti);
+    }
+
+    // Init App & Play Opening Plant Growth Animation
+    updateStats();
+    selectTopic('6.1');
+    playIntroAnimation();
+  </script>
+</body>
+</html>
